@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { CheckCircle, Bookmark, BookmarkCheck, Clock, Code } from 'lucide-react';
 import type { ITopicList } from '@/types/topic';
 import TopicDifficulty from '@/components/TopicDifficulty';
@@ -7,13 +8,19 @@ import { Complexity } from '@/components/Complexity';
 
 interface TopicListItemProps {
   topic: ITopicList;
+  href: string;
   isActive: boolean;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
-export function TopicListItem({ topic, isActive, onClick }: TopicListItemProps) {
+export function TopicListItem({ topic, href, isActive, onClick }: TopicListItemProps) {
   return (
-    <div className={`topic-list-item m-2 ${isActive ? 'active' : ''}`} onClick={onClick}>
+    <Link
+      href={href}
+      prefetch={false}
+      className={`topic-list-item m-2 block ${isActive ? 'active' : ''}`}
+      onClick={onClick}
+    >
       <div className="mb-2 flex items-start justify-between gap-2">
         <h3 className="line-clamp-2 flex-1 text-sm font-medium leading-tight text-foreground">
           {topic.title}
@@ -47,7 +54,7 @@ export function TopicListItem({ topic, isActive, onClick }: TopicListItemProps) 
           </div>
         )}
       </div>
-    </div>
+    </Link>
   );
 }
 

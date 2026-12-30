@@ -10,6 +10,7 @@ import DifficultyFilter from '@/components/filters/DifficultyFilter';
 import { useAuth } from '@/hooks/useAuth';
 import { getLocalProgress } from '@/lib/contentLoader';
 import { preloadUserProgress, getCachedCategoryProgress } from '@/lib/progressStore';
+import { topicPath } from '@/lib/utils';
 
 interface ProblemSetDetailProps {
   problemSet: IProblemSet;
@@ -80,10 +81,6 @@ export function ProblemSetDetail({ problemSet, allTopics, category }: ProblemSet
   const progressPercentage =
     orderedTopics.length > 0 ? Math.round((completedCount / orderedTopics.length) * 100) : 0;
 
-  const handleTopicClick = (topicId: string) => {
-    router.push(`/topics/${category}?t=${topicId}`);
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-4 py-8">
@@ -134,8 +131,8 @@ export function ProblemSetDetail({ problemSet, allTopics, category }: ProblemSet
             <TopicListItem
               key={topic.id}
               topic={topic}
+              href={topicPath(category, topic.id)}
               isActive={false}
-              onClick={() => handleTopicClick(topic.id)}
             />
           ))}
         </div>

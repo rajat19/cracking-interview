@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ITopicCategory } from '@/types/topic';
 import { getProblemSet, getProblemSets } from '@/config/problem-sets';
@@ -36,6 +37,12 @@ export async function generateStaticParams() {
   return params;
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { category, setId } = await params;
+  const problemSet = getProblemSet(category as ITopicCategory, setId);
+  return problemSet ? { title: problemSet.name, description: problemSet.description } : {};
+}
+
 export default async function ProblemSetPage({ params }: PageProps) {
   const { category, setId } = await params;
   const typedCategory = category as ITopicCategory;
@@ -48,7 +55,7 @@ export default async function ProblemSetPage({ params }: PageProps) {
   }
 
   // Load all topics for the category
-  const allTopics = await loadTopicsList(typedCategory);
+  const allTopics = loadTopicsList(typedCategory);
 
   return (
     <Suspense

@@ -16,6 +16,7 @@ import { Bookmark, ExternalLink, CheckCircle, LogOut } from 'lucide-react';
 import TopicDifficulty from '@/components/TopicDifficulty';
 import { ITopicCategory, ITopicDifficulty } from '@/types/topic';
 import { UserAvatar } from '@/components/UserAvatar';
+import { topicPath } from '@/lib/utils';
 
 interface ProgressItem {
   id: string;
@@ -116,23 +117,6 @@ const Profile = () => {
     }
   };
 
-  const getQuestionRoute = (questionType: ITopicCategory) => {
-    switch (questionType) {
-      case 'dsa':
-        return '/topics/dsa';
-      case 'system-design':
-        return '/topics/system-design';
-      case 'behavioral':
-        return '/topics/behavioral';
-      case 'ood':
-        return '/topics/ood';
-      case 'design-pattern':
-        return '/topics/design-pattern';
-      default:
-        return '/';
-    }
-  };
-
   if (loading) {
     return (
       <>
@@ -200,10 +184,7 @@ const Profile = () => {
                     </div>
                     <div className="flex gap-2">
                       <Link
-                        href={{
-                          pathname: getQuestionRoute(item.question_type),
-                          query: { t: item.id },
-                        }}
+                        href={topicPath(item.question_type, item.id)}
                         className="btn btn-primary btn-sm"
                       >
                         <ExternalLink size={16} />

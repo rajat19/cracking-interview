@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, createContext, useContext } from 'react';
-import { auth } from '@/integrations/firebase/client';
+import { auth } from '@/integrations/firebase/auth';
 import { User } from 'firebase/auth';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 

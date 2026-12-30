@@ -52,29 +52,8 @@ export function MdxCodeTabs({ langs, path }: MdxCodeTabsProps) {
           }
 
           setSolutions(filteredSolutions);
-        } catch (error) {
-          // Fallback: try loading from the category file (legacy support)
-          try {
-            const contentMap = await import(`@/generated/${category}-content.json`);
-            const topicContent = (contentMap.default as any)[topicId];
-            if (topicContent && topicContent.solutions) {
-              let filteredSolutions = topicContent.solutions;
-
-              if (subDirectory) {
-                filteredSolutions = Object.fromEntries(
-                  Object.entries(topicContent.solutions).filter(([key, solution]) =>
-                    key.startsWith(`${subDirectory}_`)
-                  )
-                );
-              }
-
-              setSolutions(filteredSolutions);
-            } else {
-              setSolutions({});
-            }
-          } catch (fallbackError) {
-            setSolutions({});
-          }
+        } catch {
+          setSolutions({});
         }
       } finally {
         setLoading(false);
