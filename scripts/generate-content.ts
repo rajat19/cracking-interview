@@ -186,25 +186,9 @@ async function generateStaticContent(): Promise<void> {
     }
   }
 
-  const contentMapPath = path.join(outputDir, 'content-map.json');
-  fs.writeFileSync(contentMapPath, JSON.stringify(allContent, null, 2));
-  console.log(`📦 Generated content map: ${contentMapPath}`);
-
   for (const category of categories) {
     const catContent = allContent[category];
     if (catContent) {
-      const categoryContentWithoutSolutions: Record<string, Omit<TopicContent, 'solutions'>> = {};
-      for (const [topicId, topic] of Object.entries(catContent)) {
-        const { solutions: _solutions, ...rest } = topic;
-        categoryContentWithoutSolutions[topicId] = rest;
-      }
-
-      const categoryPath = path.join(outputDir, `${category}-content.json`);
-      fs.writeFileSync(categoryPath, JSON.stringify(categoryContentWithoutSolutions, null, 2));
-      console.log(
-        `📦 Generated ${category} content: ${categoryPath} (${Object.keys(catContent).length} topics)`
-      );
-
       const categoryIndex = Object.entries(catContent).map(([topicId, topic]) => ({
         id: topicId,
         title: topic.title,

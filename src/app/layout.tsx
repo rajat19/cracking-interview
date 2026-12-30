@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Cracking the Interview',
+  title: { default: 'Cracking the Interview', template: '%s | Cracking the Interview' },
   description:
     'Master coding interviews with comprehensive practice problems, system design, and behavioral questions',
 };

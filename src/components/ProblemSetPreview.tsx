@@ -6,22 +6,15 @@ import { ArrowRight } from 'lucide-react';
 import type { IProblemSet, ITopicList, ITopicCategory } from '@/types/topic';
 import TopicListItem from '@/components/TopicListItem';
 import { PROBLEM_SET_PREVIEW_LIMIT } from '@/config/problem-sets';
+import { topicPath } from '@/lib/utils';
 
 interface ProblemSetPreviewProps {
   problemSet: IProblemSet;
   category: ITopicCategory;
   topicsMap: Map<string, ITopicList>;
-  onTopicSelect: (topicId: string) => void;
-  selectedTopicId?: string;
 }
 
-export function ProblemSetPreview({
-  problemSet,
-  category,
-  topicsMap,
-  onTopicSelect,
-  selectedTopicId,
-}: ProblemSetPreviewProps) {
+export function ProblemSetPreview({ problemSet, category, topicsMap }: ProblemSetPreviewProps) {
   const previewTopics = useMemo(() => {
     const topics: ITopicList[] = [];
 
@@ -54,8 +47,8 @@ export function ProblemSetPreview({
           <TopicListItem
             key={topic.id}
             topic={topic}
-            isActive={selectedTopicId === topic.id}
-            onClick={() => onTopicSelect(topic.id)}
+            href={topicPath(category, topic.id)}
+            isActive={false}
           />
         ))}
       </div>
@@ -66,8 +59,8 @@ export function ProblemSetPreview({
           <TopicListItem
             key={topic.id}
             topic={topic}
-            isActive={selectedTopicId === topic.id}
-            onClick={() => onTopicSelect(topic.id)}
+            href={topicPath(category, topic.id)}
+            isActive={false}
           />
         ))}
       </div>

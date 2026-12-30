@@ -1,50 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Brain, Code, Users, BookOpen, Video, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { loadTopicsList } from '@/lib/contentLoader';
+import contentStats from '@/generated/content-stats.json';
 import { categoryConfig, getConfig } from '@/config/categoryConfig';
 import { ITopicCategory } from '@/types/topic';
 
 export default function Home() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({
-    dsaQuestions: 0,
-    systemDesignQuestions: 0,
-    oodQuestions: 0,
-    behavioralQuestions: 0,
-    designPatternQuestions: 0,
-  });
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        // Load only topic metadata for faster stats calculation
-        const [dsa, systemDesign, ood, behavioral, designPattern] = await Promise.all([
-          loadTopicsList('dsa'),
-          loadTopicsList('system-design'),
-          loadTopicsList('ood'),
-          loadTopicsList('behavioral'),
-          loadTopicsList('design-pattern'),
-        ]);
-        setStats({
-          dsaQuestions: dsa.length,
-          systemDesignQuestions: systemDesign.length,
-          oodQuestions: ood.length,
-          behavioralQuestions: behavioral.length,
-          designPatternQuestions: designPattern.length,
-        });
-      } catch (error) {
-        console.error('Error fetching stats:', error);
-      }
-    };
-
-    fetchStats();
-  }, []);
 
   const categories = Object.keys(categoryConfig).map((categoryId: string) => {
     const conf = getConfig(categoryId as ITopicCategory);
@@ -57,7 +24,7 @@ export default function Home() {
       icon: Icon,
       gradient: display?.gradient ?? 'from-blue-500 to-cyan-500',
       path: `/topics/${categoryId}`,
-      stats: `${stats[display?.statsKey ?? 'dsaQuestions']}+ ${display?.statsLabel ?? 'Items'}`,
+      stats: `${contentStats[categoryId as ITopicCategory]}+ ${display?.statsLabel ?? 'Items'}`,
     };
   });
 

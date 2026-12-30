@@ -8,16 +8,9 @@ import { ProblemSetPreview } from './ProblemSetPreview';
 interface ProblemSetsHomeProps {
   category: ITopicCategory;
   topicsWithProgress: ITopicList[];
-  onTopicSelect: (topicId: string) => void;
-  selectedTopicId?: string;
 }
 
-export function ProblemSetsHome({
-  category,
-  topicsWithProgress,
-  onTopicSelect,
-  selectedTopicId,
-}: ProblemSetsHomeProps) {
+export function ProblemSetsHome({ category, topicsWithProgress }: ProblemSetsHomeProps) {
   const problemSets = useMemo(() => getProblemSets(category), [category]);
 
   const topicsMap = useMemo(() => {
@@ -47,8 +40,6 @@ export function ProblemSetsHome({
           problemSet={problemSet}
           category={category}
           topicsMap={topicsMap}
-          onTopicSelect={onTopicSelect}
-          selectedTopicId={selectedTopicId}
         />
       ))}
     </div>

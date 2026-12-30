@@ -19,7 +19,10 @@ const Navigation = () => {
       Object.values(categoryConfig).map(category => ({
         to: category.navigation.path,
         label: category.navigation.label,
-        active: pathname === category.navigation.path,
+        // Also active on the category's problem and problem-set pages
+        active:
+          pathname === category.navigation.path ||
+          pathname.startsWith(`${category.navigation.path}/`),
       })),
     [pathname]
   );

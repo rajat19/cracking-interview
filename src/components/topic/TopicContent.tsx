@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState, useMemo, lazy, Suspense } from 'react';
+import { useEffect, useState, useMemo, lazy, Suspense, type ReactNode } from 'react';
 import { CheckCircle, Circle, Bookmark, BookmarkCheck, Clock, Code, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ITopic, ITopicCategory } from '@/types/topic';
 import { updateLocalProgress } from '@/lib/contentLoader';
-const SimpleMDXRenderer = lazy(() => import('@/components/SimpleMDXRenderer'));
 const SolutionTabs = lazy(() => import('@/components/SolutionTabs'));
 import { PlatformLinks } from '@/components/topic/PlatformLinks';
 import { useAuth } from '@/hooks/useAuth';
@@ -15,24 +14,19 @@ import TopicDifficulty from '@/components/TopicDifficulty';
 import config from '@/config';
 import Image from 'next/image';
 import { Complexity } from '@/components/Complexity';
+import { useDocs } from '@/components/layout/DocsLayout';
 
 import COMPANIES, { companyIconSrc } from '@/config/companies';
 
 interface TopicContentProps {
   topic: ITopic;
   category: ITopicCategory;
-  onProgressUpdate: () => Promise<void>;
-  onFilterByTag?: (tag: string) => void;
-  onFilterByCompany?: (company: string) => void;
+  // Server-rendered MDX body
+  children: ReactNode;
 }
 
-export function TopicContent({
-  topic,
-  category,
-  onProgressUpdate,
-  onFilterByTag,
-  onFilterByCompany,
-}: TopicContentProps) {
+export function TopicContent({ topic, category, children }: TopicContentProps) {
+  const { onProgressUpdate, onFilterByTag, onFilterByCompany } = useDocs();
   const [isCompleted, setIsCompleted] = useState(topic.isCompleted || false);
   const [isBookmarked, setIsBookmarked] = useState(topic.isBookmarked || false);
   const [activeLanguage, setActiveLanguage] = useState<string | null>(null);
@@ -245,11 +239,7 @@ export function TopicContent({
       <PlatformLinks topic={topic} />
 
       {/* Content */}
-      <Suspense
-        fallback={<div className="mt-6 text-sm text-muted-foreground">Rendering content…</div>}
-      >
-        <SimpleMDXRenderer content={topic.content || ''} />
-      </Suspense>
+      {children}
 
       {topic.examples && topic.examples.length > 0 && (
         <div className="mt-8">
