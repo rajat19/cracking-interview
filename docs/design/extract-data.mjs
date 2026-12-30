@@ -39,7 +39,7 @@ function frontmatter(src) {
   if (!m) return [{}, src];
   const fm = {};
   for (const line of m[1].split('\n')) {
-    const kv = line.match(/^([\w-]+):\s*(.*)$/);
+    const kv = line.match(/^([\w-]+):(.*)$/);
     if (!kv) continue;
     const v = kv[2].trim();
     fm[kv[1]] = v.startsWith('[') ? v.slice(1, -1).split(',').map(s => s.trim()).filter(Boolean) : v;
@@ -48,7 +48,7 @@ function frontmatter(src) {
 }
 
 // "O(n<sup>2</sup>)" -> "O(n^2)", "&#8730;" -> "√"
-const plain = s => (s || '').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/&#8730;/g, '√').replace(/<[^>]+>/g, '');
+const plain = s => (s || '').replace(/<sup>([^<]*)<\/sup>/g, '^$1').replace(/&#8730;/g, '√').replace(/<[^>]+>/g, '');
 
 const problems = readdirSync(posts)
   .filter(f => f.endsWith('.mdx'))
@@ -79,9 +79,15 @@ const blind75 = [...blindBlock.matchAll(/'([^']+)'/g)].map(m => m[1]);
 const [, body] = frontmatter(readFileSync(join(posts, `${FEATURED}.mdx`), 'utf8'));
 const sections = body.split(/\n---\n/);
 const section = name => (sections.find(s => s.includes(`## ${name}`)) || '').replace(`## ${name}`, '').trim();
-const examples = [...section('Test Cases').matchAll(/```\n([\s\S]*?)```/g)].map(m => {
+// Odd chunks between ``` fences are the example blocks; each line either starts a field or continues the last one.
+const examples = section('Test Cases').split('```').filter((_, i) => i % 2).map(block => {
   const ex = {};
-  m[1].replace(/^(Input|Output|Explanation):\s*([\s\S]*?)(?=^(?:Input|Output|Explanation):|$(?![\s\S]))/gm, (_, k, v) => (ex[k.toLowerCase()] = v.trim()));
+  let key;
+  for (const line of block.split('\n')) {
+    const f = line.match(/^(Input|Output|Explanation):(.*)$/);
+    if (f) ex[(key = f[1].toLowerCase())] = f[2].trim();
+    else if (key) ex[key] = `${ex[key]}\n${line}`.trim();
+  }
   return ex;
 });
 const exts = { py: 'Python', java: 'Java', cpp: 'C++', c: 'C', kt: 'Kotlin' };

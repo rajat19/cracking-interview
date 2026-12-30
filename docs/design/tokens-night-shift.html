@@ -60,9 +60,9 @@
   .mags span { display: grid; justify-items: center; gap: 8px; }
   .mags i { border-radius: 50%; background: var(--dsa); box-shadow: 0 0 12px var(--dsa); display: block; }
   .grain-demo { height: 90px; border-radius: var(--r-2); background: var(--bg); position: relative; overflow: hidden; border: 1px solid var(--hairline); }
-  .grain-demo::after { content: ''; position: absolute; inset: 0; background: inherit; opacity: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: overlay; opacity: .6; }
+  .grain-demo::after { content: ''; position: absolute; inset: 0; background: inherit; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: overlay; opacity: .6; }
   .vt { width: 100%; border-collapse: collapse; font: 400 12px var(--font-mono); }
-  .vt td { padding: 5px 0; border-bottom: 1px solid var(--hairline); } .vt td:first-child { color: var(--accent); }
+  .vt th, .vt td { padding: 5px 0; border-bottom: 1px solid var(--hairline); text-align: left; font-weight: 400; } .vt th { color: var(--accent); }
   @media (max-width: 900px) { .sig { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -104,7 +104,7 @@
         <div class="mags"><span><i style="width:5px;height:5px"></i>easy</span><span><i style="width:8px;height:8px"></i>medium</span><span><i style="width:12px;height:12px"></i>hard</span></div></div>
       <div><h3>Grain at 8%</h3><p>An SVG turbulence tile, blended with overlay at <code>--grain</code>. It stops the ink from looking like a flat fill; focus mode raises it to 12%.</p><div class="grain-demo" aria-hidden="true"></div></div>
       <div><h3>View Transitions</h3><p>Cross-document: <code>@view-transition { navigation: auto }</code>. Shared names:</p>
-        <table class="vt"><tr><td>masthead</td><td>stays put across pages</td></tr><tr><td>problem-title</td><td>card or star title → page h1</td></tr><tr><td>statement · code · notes</td><td>panes morph in focus mode</td></tr><tr><td>root</td><td>circle reveal on theme switch</td></tr></table></div>
+        <table class="vt"><tr><th scope="row">masthead</th><td>stays put across pages</td></tr><tr><th scope="row">problem-title</th><td>card or star title → page h1</td></tr><tr><th scope="row">statement · code · notes</th><td>panes morph in focus mode</td></tr><tr><th scope="row">root</th><td>circle reveal on theme switch</td></tr></table></div>
     </div>
   </section>
 </main>

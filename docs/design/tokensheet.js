@@ -2,7 +2,7 @@
 (() => {
   const S = window.SHEET;
   const $ = id => document.getElementById(id);
-  const lum = hex => hex.match(/\w\w/g).map(x => parseInt(x, 16) / 255).map(v => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+  const lum = hex => hex.match(/\w\w/g).map(x => Number.parseInt(x, 16) / 255).map(v => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 
   // Theme variables for both palettes, plus the page's own toggle.

@@ -161,7 +161,7 @@
       </div>
       <div class="editor">
         <pre class="gutter" id="gutter" aria-hidden="true"></pre>
-        <textarea id="scratch" role="tabpanel" aria-labelledby="tab-scratch" spellcheck="false" placeholder="# Write your attempt here. Tab indents, it's saved as you type."></textarea>
+        <textarea id="scratch" aria-label="Scratch editor" spellcheck="false" placeholder="# Write your attempt here. Tab indents, it's saved as you type."></textarea>
         <pre class="src" id="solution" role="tabpanel" aria-labelledby="tab-sol" tabindex="0" hidden></pre>
       </div>
       <div class="statusbar"><span id="pos">Ln 1, Col 1</span><span id="lang-l">Python</span><span>spaces: 4</span><span class="grow"></span><span title="Phase 2 adds an in-browser runner" id="run">▸ Run examples · Phase 2</span><span class="dot" id="saved-dot">● saved</span></div>
@@ -215,8 +215,8 @@ return s[best] or ""`,
   const pattern = data.patterns.find(x => x.id === p.pattern);
   const prog = NS.progress.load(data.problems);
   const $ = s => document.querySelector(s);
-  const md = s => NS.esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  const paras = s => s.split(/\n\s*\n/).map(x => `<p>${md(x.replace(/\s*\n\s*/g, ' ').trim())}</p>`).join('');
+  const md = s => NS.esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  const paras = s => s.split(/\n\s*\n/).map(x => `<p>${md(x.split('\n').map(l => l.trim()).filter(Boolean).join(' '))}</p>`).join('');
 
   document.title = `${p.title} · Night Shift prototype`;
   $('#title').textContent = p.title;

@@ -26,12 +26,12 @@
     root.style.setProperty('--vx', e.clientX + 'px');
     root.style.setProperty('--vy', e.clientY + 'px');
     root.classList.add('theme-anim');
-    document.startViewTransition(flip).finished.finally(() => root.classList.remove('theme-anim'));
+    document.startViewTransition(flip).finished.finally(() => root.classList.remove('theme-anim')).catch(console.error);
   });
 
   // Seeded randomness so demo progress and layouts are stable across reloads.
   const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-  const rng = seed => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const rng = seed => () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
   // Progress: { [id]: 'solved' | 'due' }. Demo-seeded on first visit; shared by all prototypes.
   const KEY = 'ci.proto.progress.v0';
