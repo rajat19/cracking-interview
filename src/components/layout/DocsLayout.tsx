@@ -7,9 +7,8 @@ import { Button } from '@/components/ui/button';
 import FiltersControls from '@/components/filters/FiltersControls';
 import { ITopicDifficulty, ITopic, ITopicList, ITopicCategory } from '@/types/topic';
 import { TopicContent } from '@/components/topic/TopicContent';
-import { useAuth } from '@/hooks/useAuth';
-import { loadTopicsList, loadTopic, getLocalProgress } from '@/lib/contentLoader';
-import { preloadUserProgress, getCachedCategoryProgress } from '@/lib/progressStore';
+import { loadTopicsList, loadTopic } from '@/lib/contentLoader';
+import { useCategoryProgress } from '@/lib/progressStore';
 
 import TopicListItem from '@/components/TopicListItem';
 import TopicDifficulty from '@/components/TopicDifficulty';
@@ -27,11 +26,8 @@ interface DocsLayoutProps {
 }
 
 export function DocsLayout({ title, description, category }: DocsLayoutProps) {
-  const { user } = useAuth();
   const [topics, setTopics] = useState<ITopicList[]>([]);
-  const [userProgress, setUserProgress] = useState<
-    Record<string, { is_completed: boolean; is_bookmarked: boolean }>
-  >({});
+  const userProgress = useCategoryProgress(category);
   const [selectedTopic, setSelectedTopic] = useState<ITopic | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState<ITopicDifficulty>('all');
@@ -72,30 +68,9 @@ export function DocsLayout({ title, description, category }: DocsLayoutProps) {
     [category]
   );
 
-  const fetchUserProgress = useCallback(async (): Promise<void> => {
-    if (user) {
-      const cached = getCachedCategoryProgress(user.uid, category);
-      if (Object.keys(cached).length > 0) {
-        setUserProgress(cached);
-      } else {
-        const loaded = await preloadUserProgress(user.uid, category);
-        setUserProgress(loaded);
-      }
-    } else {
-      const progress = getLocalProgress(category);
-      setUserProgress(progress);
-    }
-  }, [category, user]);
-
   useEffect(() => {
     fetchQuestions();
   }, [fetchQuestions]);
-
-  useEffect(() => {
-    if (topics.length > 0) {
-      fetchUserProgress();
-    }
-  }, [topics, fetchUserProgress]);
 
   useEffect(() => {
     const topicId = searchParams.get('t');
@@ -123,8 +98,8 @@ export function DocsLayout({ title, description, category }: DocsLayoutProps) {
   const topicsWithProgress = useMemo(() => {
     return topics.map(topic => ({
       ...topic,
-      isCompleted: userProgress[topic.id]?.is_completed || false,
-      isBookmarked: userProgress[topic.id]?.is_bookmarked || false,
+      isCompleted: userProgress[topic.id]?.status === 'solved',
+      isBookmarked: userProgress[topic.id]?.bookmarked || false,
     }));
   }, [topics, userProgress]);
 
@@ -304,7 +279,6 @@ export function DocsLayout({ title, description, category }: DocsLayoutProps) {
             <TopicContent
               topic={selectedTopic}
               category={category}
-              onProgressUpdate={fetchUserProgress}
               onFilterByTag={tag => {
                 handleSetTopicTagFilter(tag);
                 setSidebarOpen(true);
@@ -411,7 +385,6 @@ export function DocsLayout({ title, description, category }: DocsLayoutProps) {
               <TopicContent
                 topic={selectedTopic}
                 category={category}
-                onProgressUpdate={fetchUserProgress}
                 onFilterByTag={tag => {
                   handleSetTopicTagFilter(tag);
                   // Keep sidebar closed on desktop, user can see list filtered

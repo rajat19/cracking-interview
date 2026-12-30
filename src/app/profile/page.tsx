@@ -5,11 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import Navigation from '@/components/Navigation';
 import { loadTopicsList } from '@/lib/contentLoader';
-import {
-  getCachedCategoryProgress,
-  preloadUserProgress,
-  upsertUserProgress,
-} from '@/lib/progressStore';
+import { getCategoryProgress, syncCategory, updateProgress } from '@/lib/progressStore';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Bookmark, ExternalLink, CheckCircle, LogOut } from 'lucide-react';
@@ -62,17 +58,18 @@ const Profile = () => {
       const allCompleted: ProgressItem[] = [];
 
       for (const { id: category, topics } of categories) {
-        let progress = getCachedCategoryProgress(user.uid, category);
-        if (Object.keys(progress).length === 0) {
-          progress = await preloadUserProgress(user.uid, category);
-        }
+        // Offline or failed sync still shows what this browser has.
+        await syncCategory(user.uid, category).catch(e =>
+          console.error('Progress sync failed:', e)
+        );
+        const progress = getCategoryProgress(user.uid, category);
 
         const bookmarkedIds = Object.entries(progress)
-          .filter(([, v]) => v.is_bookmarked)
+          .filter(([, v]) => v.bookmarked)
           .map(([topicId]) => topicId);
 
         const completedIds = Object.entries(progress)
-          .filter(([, v]) => v.is_completed)
+          .filter(([, v]) => v.status === 'solved')
           .map(([topicId]) => topicId);
 
         for (const t of topics) {
@@ -107,7 +104,7 @@ const Profile = () => {
   const removeBookmark = async (questionId: string, questionType: ITopicCategory) => {
     if (!user) return;
     try {
-      await upsertUserProgress(user.uid, questionType, questionId, { isBookmarked: false });
+      await updateProgress(user.uid, questionType, questionId, { isBookmarked: false });
       setBookmarks(prev =>
         prev.filter(b => !(b.id === questionId && b.question_type === questionType))
       );

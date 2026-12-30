@@ -1,13 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
     function isSignedIn() {
       return request.auth != null;
     }
 
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasExactly(m, ks) {
+      return m.keys().hasAll(ks) && m.keys().hasOnly(ks);
     }
 
     function isValidProgress() {
@@ -17,6 +21,67 @@ service cloud.firestore {
              request.resource.data.updated_at is int;
     }
 
+    // One problem in state/{category}.problems (see ProblemState in src/lib/progressModel.ts).
+    function isValidProblem(id, p) {
+      return id.matches('^[A-Za-z0-9_-]{1,128}$') &&
+             p is map &&
+             hasExactly(p, ['status', 'bookmarked', 'due', 'stability', 'difficulty', 'lastAttemptAt', 'updatedAt']) &&
+             p.status in ['new', 'attempted', 'solved'] &&
+             p.bookmarked is bool &&
+             (p.due == null || p.due is int) &&
+             (p.stability == null || p.stability is number) &&
+             (p.difficulty == null || p.difficulty is number) &&
+             (p.lastAttemptAt == null || p.lastAttemptAt is int) &&
+             p.updatedAt is int;
+    }
+
+    function problemAt(problems, ids, i) {
+      return ids.size() <= i || isValidProblem(ids[i], problems[ids[i]]);
+    }
+
+    // Rules can't loop or index a Set, so each write lists the problems it touches in
+    // `changed`. Every key the write affects must be listed, and every listed problem is
+    // validated. Removing a problem fails, since a removed key has no value to validate.
+    // ponytail: 5 per write keeps a worst-case write under the 1000-expression limit
+    // (about 8 fit); clients chunk bigger merges (MAX_PROBLEMS_PER_WRITE in progressStore.ts).
+    function isValidState() {
+      return hasExactly(request.resource.data, ['problems', 'changed']) &&
+             request.resource.data.problems is map &&
+             request.resource.data.problems.size() <= 2000 &&
+             request.resource.data.changed is list &&
+             request.resource.data.changed.size() <= 5 &&
+             request.resource.data.problems
+               .diff(resource == null ? {} : resource.data.problems)
+               .affectedKeys()
+               .hasOnly(request.resource.data.changed) &&
+             changedOk(request.resource.data.problems, request.resource.data.changed);
+    }
+
+    function changedOk(problems, ids) {
+      return problemAt(problems, ids, 0) && problemAt(problems, ids, 1) &&
+             problemAt(problems, ids, 2) && problemAt(problems, ids, 3) &&
+             problemAt(problems, ids, 4);
+    }
+
+    function isValidAttempt() {
+      let a = request.resource.data;
+      return hasExactly(a, ['category', 'problemId', 'ts', 'outcome', 'durationSec', 'hintsUsed', 'confidence']) &&
+             a.category in ['dsa', 'system-design', 'behavioral', 'ood', 'design-pattern'] &&
+             a.problemId is string && a.problemId.matches('^[A-Za-z0-9_-]{1,128}$') &&
+             a.ts is int &&
+             a.outcome in ['solved', 'partial', 'failed'] &&
+             (a.durationSec == null || (a.durationSec is int && a.durationSec >= 0)) &&
+             a.hintsUsed is int && a.hintsUsed >= 0 &&
+             (a.confidence == null || a.confidence in [1, 2, 3, 4]);
+    }
+
+    function isValidNote() {
+      let n = request.resource.data;
+      return hasExactly(n, ['body', 'updatedAt']) &&
+             n.body is string && n.body.size() <= 50000 &&
+             n.updatedAt is int;
+    }
+
     // User-scoped data
     match /users/{userId} {
       // Top-level user doc
@@ -24,11 +89,34 @@ service cloud.firestore {
       allow create: if isOwner(userId);
       allow update, delete: if false;
 
-      // Progress documents: `${category}:${topicId}`
+      // Legacy progress documents: `${category}:${topicId}`. Read by the one-time migration
+      // in src/lib/progressStore.ts; writes stay open until old tabs are gone, then drop them.
       match /progress/{docId} {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId) && isValidProgress();
         allow delete: if false;
+      }
+
+      // One doc per category: { problems: { [problemId]: ProblemState }, changed: [ids of last write] }
+      match /state/{category} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) &&
+                                 category in ['dsa', 'system-design', 'behavioral', 'ood', 'design-pattern'] &&
+                                 isValidState();
+        allow delete: if false;
+      }
+
+      // Append-only attempts log
+      match /attempts/{attemptId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidAttempt();
+        allow update, delete: if false;
+      }
+
+      // Markdown notes, id `${category}:${problemId}`
+      match /notes/{noteId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidNote();
       }
     }
 
