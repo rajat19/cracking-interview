@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ITopicCategory } from '@/types/topic';
 import { getProblemSet, getProblemSets } from '@/config/problem-sets';
+import { SITE_URL } from '@/config';
 import { loadTopicsList } from '@/lib/topicLoader';
 import { ProblemSetDetail } from '@/components/ProblemSetDetail';
 
@@ -40,7 +41,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category, setId } = await params;
   const problemSet = getProblemSet(category as ITopicCategory, setId);
-  return problemSet ? { title: problemSet.name, description: problemSet.description } : {};
+  if (!problemSet) return {};
+  return {
+    title: problemSet.name,
+    description: problemSet.description,
+    alternates: { canonical: `${SITE_URL}/topics/${category}/problem-sets/${setId}/` },
+  };
 }
 
 export default async function ProblemSetPage({ params }: PageProps) {

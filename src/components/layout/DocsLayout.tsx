@@ -85,20 +85,28 @@ export function DocsLayout({ title, description, category, topics, children }: D
     fetchUserProgress();
   }, [fetchUserProgress]);
 
-  // Read the URL once on mount. Not useSearchParams: that would make this whole layout
-  // client-only in the static export and drop the problem content from the HTML.
+  // Read filters from the URL on mount and on Back/Forward. Not useSearchParams: that would
+  // make this whole layout client-only in the static export and drop the problem content
+  // from the HTML.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setTopicTagFilter(params.get('topic') || '');
-    setCompanyFilter(params.get('company') || '');
+    const readFilters = () => {
+      const params = new URLSearchParams(window.location.search);
+      setTopicTagFilter(params.get('topic') || '');
+      setCompanyFilter(params.get('company') || '');
+    };
+    readFilters();
 
     // Legacy links: /topics/<category>/?t=<id> -> /topics/<category>/<id>/
+    const params = new URLSearchParams(window.location.search);
     const legacyId = params.get('t');
     if (!slug && legacyId && topics.some(t => t.id === legacyId)) {
       params.delete('t');
       const qs = params.toString();
       replace(`${topicPath(category, legacyId)}${qs ? `?${qs}` : ''}`);
     }
+
+    window.addEventListener('popstate', readFilters);
+    return () => window.removeEventListener('popstate', readFilters);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

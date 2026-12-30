@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import SolutionTabs from '@/components/SolutionTabs';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { ISolutionEntry } from '@/types/topic';
 import LANGUAGES_MAP from '@/config/language';
+
+// Lazy so the syntax highlighter isn't in the initial bundle of every problem page
+// (MdxContent references this component for all posts; few use it).
+const SolutionTabs = lazy(() => import('@/components/SolutionTabs'));
 
 interface MdxCodeTabsProps {
   langs: string[];
@@ -99,5 +102,9 @@ export function MdxCodeTabs({ langs, path }: MdxCodeTabsProps) {
     );
   }
 
-  return <SolutionTabs solutions={solutions} showHeader={false} />;
+  return (
+    <Suspense fallback={null}>
+      <SolutionTabs solutions={solutions} showHeader={false} />
+    </Suspense>
+  );
 }
