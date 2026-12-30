@@ -22,6 +22,7 @@
   .lines .n { color: var(--text-2); font-variant-numeric: tabular-nums; }
   .lines .done .n { color: var(--c); }
 
+  .casing { display: none; }
   .track { fill: none; stroke: var(--c); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .26; }
   .seg { stroke: var(--c); stroke-width: 7; stroke-linecap: round; opacity: 0; transition: opacity var(--t-slow) var(--ease-phosphor); }
   .seg.lit { opacity: 1; filter: drop-shadow(0 0 5px var(--c)); }
@@ -89,6 +90,7 @@
     .bar { position: relative; inset: auto; margin: var(--s-4); flex-wrap: wrap; }
   }
 </style>
+<link rel="stylesheet" href="riso.css">
 </head>
 <body>
 <a class="skip" href="#timetable">Skip to the timetable (list view)</a>
@@ -171,7 +173,9 @@
     const g = el('g', { class: 'line-g', style: `--c:var(--l-${l.id})`, 'data-line': l.id }, tracks);
     l.g = g;
     const tx = xs[0] + s * 34;
-    el('path', { class: 'track', d: `M${tx} ${yO}H${x2}L${x1} ${yT}H${x0}` }, g);
+    const route = `M${tx} ${yO}H${x2}L${x1} ${yT}H${x0}`;
+    el('path', { class: 'casing', d: route }, g);
+    el('path', { class: 'track', d: route }, g);
     l.segs = xs.slice(1).map((x, i) => el('line', { class: 'seg', x1: xs[i], y1: yO, x2: x, y2: yO }, g));
     l.express = el('path', { class: 'express', d: `M${xs.at(-1)} ${yO}H${x2}L${x1} ${yT}H${x0}` }, g);
     const term = el('g', { class: 'term', transform: `translate(${tx + s * 4} ${yO})`, 'aria-hidden': 'true' }, g);

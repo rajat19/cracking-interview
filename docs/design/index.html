@@ -18,6 +18,7 @@
   .cards p { font: 400 16px/1.5 var(--font-text); color: var(--text-2); margin: 0; }
   .rec { color: var(--accent); }
 </style>
+<link rel="stylesheet" href="riso.css">
 </head>
 <body>
 <header class="masthead" data-page=""></header>
@@ -36,9 +37,17 @@
 
   <h2>Prototypes, in Night Shift</h2>
   <ul class="cards">
-    <li><a href="constellation.html"><span class="kicker">Home · #11</span><h3>Pattern Constellation</h3><p>201 problems as stars in 20 pattern constellations. Solved stars glow, review-due stars flicker, Enter zooms into a pattern, and there is a full list view.</p></a></li>
-    <li><a href="problem.html"><span class="kicker">Problem page · #10, #14</span><h3>Minimum Window Substring</h3><p>Statement, code and notes panes, focus mode (F), a four-rung hint ladder (H), and complexity drawn as a growth chart.</p></a></li>
-    <li><a href="metro.html"><span class="kicker">Problem set</span><h3>Blind 75 metro map</h3><p>Ten topic lines running to Interview Day. Stations and track light up as you solve, with a timetable view for lists.</p></a></li>
+    <li><a href="constellation.html?skin=night"><span class="kicker">Home · #11</span><h3>Pattern Constellation</h3><p>201 problems as stars in 20 pattern constellations. Solved stars glow, review-due stars flicker, Enter zooms into a pattern, and there is a full list view.</p></a></li>
+    <li><a href="problem.html?skin=night"><span class="kicker">Problem page · #10, #14</span><h3>Minimum Window Substring</h3><p>Statement, code and notes panes, focus mode (F), a four-rung hint ladder (H), and complexity drawn as a growth chart.</p></a></li>
+    <li><a href="metro.html?skin=night"><span class="kicker">Problem set</span><h3>Blind 75 metro map</h3><p>Ten topic lines running to Interview Day. Stations and track light up as you solve, with a timetable view for lists.</p></a></li>
+  </ul>
+
+  <h2>The same prototypes, in Riso</h2>
+  <p class="lead" style="margin-bottom:var(--s-5)">Riso is a skin over the same pages (<code>riso.css</code>), so data, keyboard model and list views are identical. Switch any page with the Night Shift / Riso control in the masthead.</p>
+  <ul class="cards">
+    <li><a href="constellation.html?skin=riso"><span class="kicker">Home</span><h3>A two-ink star map</h3><p>Solved stars print in blue with a misregistered pink pass, constellation lines ink in pink as you solve, and review-due stars are wobbling yellow stickers.</p></a></li>
+    <li><a href="problem.html?skin=riso"><span class="kicker">Problem page</span><h3>Panes as zine cards</h3><p>Halftone pink headers, yellow code chips, a cut-line hint ladder whose next rung wobbles, and a sticker clock in focus mode.</p></a></li>
+    <li><a href="metro.html?skin=riso"><span class="kicker">Problem set</span><h3>A line you colour in</h3><p>Tracks print as ink outlines and fill with real riso inks as stations are solved. The keyline gives every ink 3:1 against the paper.</p></a></li>
   </ul>
 </main>
 </body>

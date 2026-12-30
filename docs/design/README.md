@@ -6,7 +6,7 @@
 |---|---|---|
 | [A · Night Shift](tokens-night-shift.html) | Dark ink, one phosphor per category, serif reads and mono measures, faint grain, View Transitions | **Build it** |
 | [B · Transit](tokens-transit.html) | Light-first signage, heavy rules, one grotesk, colour only for routes | Clearest, least memorable; its line-colour discipline is already the Night Shift series palette |
-| [C · Riso](tokens-riso.html) | Two-ink zine, overprint, halftone, springy stickers | Most joyful, too loud for long sessions; keep it for Phase 2 share cards |
+| [C · Riso](tokens-riso.html) | Two-ink zine, overprint, halftone, springy stickers | Most joyful; also prototyped ([sky](constellation.html?skin=riso), [problem](problem.html?skin=riso), [Blind 75](metro.html?skin=riso)). Ship it later as an opt-in skin, not the default |
 
 ## Why Night Shift
 
@@ -15,6 +15,10 @@
 - **It stays calm with 201 problems.** Each screen uses one accent, and difficulty is shown as magnitude (dot size and pips) rather than traffic-light colours. That leaves room for data-dense views.
 - **It passes AA in both themes.** Every text pair on the [token sheet](tokens-night-shift.html) is checked live, and so are the ten series colours (3:1, non-text).
 - **It is cheap on the platform.** It needs CSS custom properties, one SVG grain tile, `@view-transition`, and three Google fonts. No new runtime dependencies.
+
+## Riso, prototyped as a skin
+
+Riso is `riso.css` layered over the same three pages. It is about 200 lines: it redefines the shared token names and restyles each component, and the data, keyboard model and list views stay untouched. The metro map is arguably better in Riso, because tracks print as outlines and get inked in as you solve. On the problem page, though, the halftone, stickers and wobble compete with code during a 45-minute session, so Riso stays a skin rather than the default. The cheap part is the lesson: if #10 keeps token names skin-neutral (`--bg`, `--text`, `--accent`, `--l-*`, `--glow`) and keeps component styles on tokens, Riso can ship later as an opt-in theme for roughly the cost of this file.
 
 ## What #10 should carry over
 

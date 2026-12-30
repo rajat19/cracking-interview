@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-skin="riso">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Direction C · Riso · token sheet</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="riso.css">
 <link rel="stylesheet" href="tokensheet.css">
 <style>
   :root { --font-display: 'Bricolage Grotesque', 'Arial Narrow', sans-serif; --font-text: 'Bricolage Grotesque', system-ui, sans-serif; --font-mono: 'Space Mono', ui-monospace, monospace; --spring: cubic-bezier(.34, 1.56, .64, 1); }
@@ -71,7 +72,7 @@
   <nav class="sheet-nav" aria-label="Design docs">
     <a href="index.html">docs/design</a><span aria-hidden="true">/</span>
     <a href="tokens-night-shift.html">A · Night Shift</a><a href="tokens-transit.html">B · Transit</a><a href="tokens-riso.html" aria-current="page">C · Riso</a>
-    <span class="grow"></span><button id="theme">Flip the stock</button>
+    <span class="grow"></span><a href="constellation.html?skin=riso">Prototypes in Riso →</a><button id="theme">Flip the stock</button>
   </nav>
   <header class="sheet-head lede-grid">
     <div>
@@ -94,21 +95,22 @@
   <section aria-labelledby="h-v"><h2 id="h-v">Verdict</h2>
     <div class="verdict"><h3>Most joyful, hardest to live in.</h3>
       <p>Riso has the strongest personality and would make great share cards and marketing pages. Across 201 problems and long sessions it gets loud: overprint and halftone compete with code, and the fluorescent inks can't carry text, so every component needs a fill-plus-ink pairing.</p>
-      <p>Worth keeping as the voice of the Phase 2 share card and Cram cards.</p></div>
+      <p>Now prototyped as a skin over the same three pages: <a href="constellation.html?skin=riso">sky</a>, <a href="problem.html?skin=riso">problem</a>, <a href="metro.html?skin=riso">Blind 75</a>. The metro map is where it shines: tracks print as outlines and get inked in as you solve.</p></div>
   </section>
 </main>
 <script>
+  // Riso's source of truth is riso.css (the prototypes' skin); read both stocks from it.
+  const SERIES = ['l-array', 'l-binary', 'l-dp', 'l-list', 'l-tree', 'l-heap', 'l-graph', 'l-interval', 'l-string', 'l-matrix'];
+  const keys = ['bg', 'surface', 'raised', 'hairline', 'text', 'text-2', 'text-3', 'pink', 'blue', 'yellow', 'on-fill', 'on-blue', 'dsa', 'sd', 'ood', 'dp', 'beh', 'due', 'danger', 'casing', ...SERIES];
+  const probe = theme => { const d = document.createElement('div'); d.dataset.skin = 'riso'; if (theme) d.dataset.theme = theme; document.body.append(d); const cs = getComputedStyle(d); const o = Object.fromEntries(keys.map(k => [k, cs.getPropertyValue('--' + k).trim()])); d.remove(); return o; };
   const D = "'Bricolage Grotesque', sans-serif", M = "'Space Mono', monospace";
   window.SHEET = {
     id: 'riso', defaultTheme: 'light', themeNames: { light: 'Newsprint', dark: 'Black stock' },
-    colors: {
-      light: { bg: '#f3eee3', surface: '#fbf8f1', raised: '#fffdf8', hairline: '#d8cfbd', text: '#1f1b3a', 'text-2': '#4d4866', 'text-3': '#6a6584',
-        pink: '#ff48b0', blue: '#0068a8', yellow: '#ffe800', dsa: '#0068a8', sd: '#c8197f', ood: '#007a43', dp: '#6a4fa0', beh: '#b93c0a', 'on-fill': '#1f1b3a', 'on-blue': '#ffffff' },
-      dark: { bg: '#191624', surface: '#221e30', raised: '#2a2540', hairline: '#3a3452', text: '#f3eee3', 'text-2': '#bdb6d3', 'text-3': '#8f88a8',
-        pink: '#ff74c8', blue: '#5cb3ff', yellow: '#ffe94d', dsa: '#5cb3ff', sd: '#ff74c8', ood: '#3fd394', dp: '#b59cf0', beh: '#ff9466', 'on-fill': '#191624', 'on-blue': '#191624' },
-    },
-    groups: [['Stock', ['bg', 'surface', 'raised', 'hairline']], ['Ink', ['text', 'text-2', 'text-3']], ['Fluorescent fills', ['pink', 'blue', 'yellow', 'on-fill', 'on-blue']], ['Category ink · text-safe', ['dsa', 'sd', 'ood', 'dp', 'beh']]],
-    checks: [['text', 'bg'], ['text-2', 'bg'], ['text-3', 'bg'], ['text', 'raised'], ['dsa', 'bg'], ['sd', 'bg'], ['ood', 'bg'], ['dp', 'bg'], ['beh', 'bg'], ['on-fill', 'pink'], ['on-fill', 'yellow'], ['on-blue', 'blue']],
+    colors: { light: probe(), dark: probe('dark') },
+    groups: [['Stock', ['bg', 'surface', 'raised', 'hairline']], ['Ink', ['text', 'text-2', 'text-3']], ['Fluorescent fills', ['pink', 'blue', 'yellow', 'on-fill', 'on-blue']],
+      ['Category ink · text-safe', ['dsa', 'sd', 'ood', 'dp', 'beh']], ['State', ['due', 'danger']], ['Series · metro inks, drawn inside a --casing keyline', ['casing', ...SERIES]]],
+    checks: [['text', 'bg'], ['text-2', 'bg'], ['text-3', 'bg'], ['text', 'raised'], ['dsa', 'bg'], ['sd', 'bg'], ['ood', 'bg'], ['dp', 'bg'], ['beh', 'bg'], ['due', 'bg'], ['danger', 'bg'],
+      ['on-fill', 'pink'], ['on-fill', 'yellow'], ['on-blue', 'blue'], ['casing', 'bg', 'ui']],
     type: [
       ['display', D, 160, .8, 800, '92 lit!', 'font-stretch:75%'],
       ['title', D, 60, .9, 800, 'Minimum Window Substring', 'font-stretch:78%'],

@@ -1,0 +1,209 @@
+/* Riso — Direction C as a skin over the same prototypes. Loads after each page's own styles; everything is scoped to [data-skin='riso'].
+   Token reference: tokens-riso.html (it reads its colours from this file). */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Space+Mono:wght@400;700&display=swap');
+
+[data-skin='riso'] {
+  color-scheme: light;
+  /* newsprint stock and ink */
+  --bg: #f3eee3; --surface: #fbf8f1; --raised: #fffdf8; --overlay: #fffdf8;
+  --hairline: #d8cfbd; --hairline-strong: #1f1b3a;
+  --text: #1f1b3a; --text-2: #4d4866; --text-3: #6a6584;
+  /* fluorescent fills (never text) and what sits on them */
+  --pink: #ff48b0; --blue: #0068a8; --yellow: #ffe800; --on-fill: #1f1b3a; --on-blue: #ffffff;
+  /* category ink, text-safe */
+  --dsa: #0068a8; --sd: #c8197f; --ood: #007a43; --dp: #6a4fa0; --beh: #b93c0a;
+  --due: #8a5700; --danger: #b42318; --on-accent: #ffffff;
+  /* series: real riso inks; a 1.5px --casing keyline gives every line 3:1 against the stock */
+  --casing: #1f1b3a;
+  --l-array: #ff48b0; --l-binary: #765ba7; --l-dp: #ff6c2f; --l-list: #5ec8e5; --l-tree: #00a95c;
+  --l-heap: #ffe800; --l-graph: #f15060; --l-interval: #0078bf; --l-string: #9d7ad2; --l-matrix: #00838a;
+  /* "glow" becomes misregistration: the second ink lands a little off */
+  --glow: 2px 2px 0 var(--pink);
+  --misreg: 3px 2px 0 color-mix(in oklab, var(--pink) 78%, transparent);
+  --blend: multiply;
+  --grain: .16;
+  --font-display: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+  --font-text: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, Menlo, monospace;
+  --r-1: 6px; --r-2: 14px; --r-3: 24px;
+  --ease-out: cubic-bezier(.34, 1.56, .64, 1);
+  --halftone: radial-gradient(color-mix(in oklab, var(--pink) 20%, transparent) 1px, transparent 1.4px) 0 0 / 7px 7px;
+}
+[data-skin='riso'][data-theme='dark'] {
+  color-scheme: dark;
+  /* black stock, inks printed lighter */
+  --bg: #191624; --surface: #221e30; --raised: #2a2540; --overlay: #2a2540;
+  --hairline: #3a3452; --hairline-strong: #f3eee3;
+  --text: #f3eee3; --text-2: #bdb6d3; --text-3: #8f88a8;
+  --pink: #ff74c8; --blue: #5cb3ff; --yellow: #ffe94d; --on-fill: #191624; --on-blue: #191624;
+  --dsa: #5cb3ff; --sd: #ff74c8; --ood: #3fd394; --dp: #b59cf0; --beh: #ff9466;
+  --due: #ffe94d; --danger: #ff8a80; --on-accent: #191624;
+  --casing: #f3eee3;
+  --l-array: #ff74c8; --l-binary: #b59cf0; --l-dp: #ff9466; --l-list: #7fd6f0; --l-tree: #3fd394;
+  --l-heap: #ffe94d; --l-graph: #ff7a85; --l-interval: #5cb3ff; --l-string: #c4a8ff; --l-matrix: #4fd1c5;
+  --blend: screen;
+  --grain: .1;
+}
+
+/* ---------- shared chrome ---------- */
+[data-skin='riso'] body { background: var(--halftone), var(--bg); }
+[data-skin='riso'] body::after { mix-blend-mode: var(--blend); }
+[data-skin='riso'] :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+[data-skin='riso'] .serif { font-family: var(--font-display); font-weight: 800; font-stretch: 78%; letter-spacing: -.01em; color: var(--blue); text-shadow: var(--misreg); }
+[data-skin='riso'] .kicker { font-weight: 700; letter-spacing: .08em; }
+[data-skin='riso'] .masthead { background: color-mix(in oklab, var(--bg) 94%, transparent); border-bottom: 2.5px solid var(--text); }
+[data-skin='riso'] .wordmark { font: 800 21px/1 var(--font-display); font-stretch: 76%; letter-spacing: 0; }
+[data-skin='riso'] .wordmark b { color: var(--sd); }
+[data-skin='riso'] .wordmark .caret { background: var(--yellow); box-shadow: 1.5px 1.5px 0 var(--text); animation: none; rotate: -10deg; border-radius: 2px; }
+[data-skin='riso'] .masthead { gap: var(--s-4); }
+[data-skin='riso'] .cats { gap: 2px; }
+[data-skin='riso'] .cats a, [data-skin='riso'] .btn, [data-skin='riso'] .masthead nav.protos a { white-space: nowrap; }
+@media (max-width: 1280px) { [data-skin='riso'] .cats li:nth-child(n+3) { display: none; } }
+[data-skin='riso'] .cats a { font: 700 12px/1 var(--font-mono); padding: 6px 10px; border: 2px solid transparent; border-radius: 999px; }
+[data-skin='riso'] .cats a::before { width: 9px; height: 9px; border: 1.5px solid var(--text); }
+[data-skin='riso'] .cats a[aria-current='page'] { background: var(--blue); color: var(--on-blue); border-color: var(--text); box-shadow: 2px 2px 0 var(--text); }
+[data-skin='riso'] .cats a[aria-current='page']::before { background: var(--yellow); }
+[data-skin='riso'] .masthead nav.protos a { font-weight: 700; border-radius: 999px; }
+[data-skin='riso'] .masthead nav.protos a[aria-current='page'] { background: var(--yellow); color: var(--on-fill); box-shadow: inset 0 0 0 2px var(--text); }
+[data-skin='riso'] .search-faux { border: 2px dashed var(--text-3); border-radius: 999px; color: var(--text-2); }
+[data-skin='riso'] .btn { font: 700 12px/1 var(--font-mono); color: var(--text); background: var(--raised); border: 2px solid var(--text); border-radius: 999px; box-shadow: 3px 3px 0 var(--text);
+  transition: translate 180ms var(--ease-out), box-shadow 180ms var(--ease-out), background 120ms; }
+[data-skin='riso'] .btn:hover { border-color: var(--text); translate: -1px -1px; box-shadow: 4px 4px 0 var(--text); }
+[data-skin='riso'] .btn:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--text); }
+[data-skin='riso'] .btn.primary, [data-skin='riso'] .btn[aria-pressed='true'] { background: var(--blue); color: var(--on-blue); border-color: var(--text); }
+[data-skin='riso'] .skins .btn { border-radius: 0; box-shadow: none; translate: none; }
+[data-skin='riso'] .skins .btn:first-child { border-radius: 999px 0 0 999px; } [data-skin='riso'] .skins .btn:last-child { border-radius: 0 999px 999px 0; margin-left: -2px; }
+[data-skin='riso'] .skins { box-shadow: 3px 3px 0 var(--text); border-radius: 999px; }
+[data-skin='riso'] kbd { border: 1.5px solid var(--text); border-bottom-width: 2.5px; border-radius: 6px; color: var(--text); background: var(--raised); }
+[data-skin='riso'] .chip { border: 2px dashed var(--text); border-radius: 999px; color: var(--text); font-weight: 700; padding: 4px 8px; }
+[data-skin='riso'] .mag i { border-width: 1.5px; border-color: var(--text); width: 8px; height: 8px; }
+[data-skin='riso'] .mag i.on { background: var(--pink); }
+[data-skin='riso'] .card { border: 2.5px solid var(--text); border-radius: 22px; box-shadow: 6px 6px 0 var(--pink); }
+[data-skin='riso'] .card h3 { font: 800 34px/.92 var(--font-display); font-stretch: 76%; color: var(--blue); text-shadow: var(--misreg); }
+[data-skin='riso'] .card .acts { border-top: 2px dotted var(--text); }
+[data-skin='riso'] .sticker { display: inline-block; font-style: normal; color: var(--on-fill); background: var(--yellow); border: .045em solid var(--text); border-radius: .14em;
+  padding: 0 .12em; box-shadow: .05em .05em 0 var(--text); rotate: -3deg; text-shadow: none; }
+@keyframes riso-wobble { from { rotate: -14deg; scale: 1; } to { rotate: 14deg; scale: 1.25; } }
+
+/* ---------- constellation: a two-ink star map poster ---------- */
+[data-skin='riso'] .sky { background: transparent; }
+[data-skin='riso'] .sky::before { content: ''; position: absolute; inset: 0 0 52px 0; pointer-events: none; opacity: .9; mix-blend-mode: var(--blend);
+  background: radial-gradient(circle, var(--yellow) 36%, transparent 41%) 0 0 / 10px 10px;
+  -webkit-mask: radial-gradient(ellipse 36% 44% at 60% 54%, #000 22%, transparent 74%); mask: radial-gradient(ellipse 36% 44% at 60% 54%, #000 22%, transparent 74%); }
+[data-skin='riso'][data-theme='dark'] .sky::before { opacity: .32; }
+[data-skin='riso'] .sky .lede h1 { font-size: clamp(52px, 6.2vw, 100px); line-height: .9; }
+[data-skin='riso'] .map .lede h1 { font-size: 68px; line-height: .95; margin-bottom: var(--s-4); }
+[data-skin='riso'] .lede h1 em { display: inline-block; font-style: normal; color: var(--on-fill); background: var(--yellow); border: 3px solid var(--text); border-radius: 14px;
+  padding: 0 .1em; margin-right: .08em; box-shadow: 4px 4px 0 var(--text); rotate: -4deg; text-shadow: none; }
+[data-skin='riso'] .pattern-head h2 { font-style: normal; font-size: clamp(48px, 5.4vw, 84px); line-height: .88; }
+[data-skin='riso'] .meter i { border: 1.5px solid var(--text); width: 10px; height: 10px; }
+[data-skin='riso'] .meter i.due { background: var(--yellow); border-style: solid; }
+[data-skin='riso'] .flicker button { border: 2px solid var(--text); background: var(--yellow); color: var(--on-fill); font-weight: 700; box-shadow: 2px 2px 0 var(--text); }
+[data-skin='riso'] .flicker li:nth-child(odd) button { rotate: -1.5deg; } [data-skin='riso'] .flicker li:nth-child(even) button { rotate: 1.2deg; }
+[data-skin='riso'] .flicker button:hover, [data-skin='riso'] .flicker button:focus-visible { border-color: var(--text); background: var(--pink); }
+[data-skin='riso'] .flicker .g { color: var(--on-fill); animation: none; }
+[data-skin='riso'] .lg.solved { background: var(--blue); box-shadow: var(--glow); }
+[data-skin='riso'] .lg.due { background: var(--yellow); border: 1.5px solid var(--text); }
+[data-skin='riso'] .lg.new { border: 1.5px solid var(--text); }
+[data-skin='riso'] .frame { stroke: var(--text); stroke-dasharray: 7 6; }
+[data-skin='riso'] .tick { stroke: var(--text); }
+[data-skin='riso'] .dust circle { fill: var(--blue); }
+[data-skin='riso'] .const .edge { stroke: var(--blue); stroke-opacity: .6; stroke-width: 1.3; }
+[data-skin='riso'] .const .edge.lit { stroke: var(--pink); stroke-opacity: 1; stroke-width: 2.4; mix-blend-mode: var(--blend); }
+[data-skin='riso'] .const:focus-visible .hit { stroke: var(--text); stroke-dasharray: 3 5; stroke-width: 2; }
+[data-skin='riso'] .clabel .n { fill: var(--text); font: 800 19px var(--font-display); font-stretch: 78%; letter-spacing: 0; }
+[data-skin='riso'] .clabel .c { fill: var(--text-2); font-weight: 700; }
+[data-skin='riso'] .star .core { fill: var(--raised); stroke: var(--text); stroke-width: 1; }
+[data-skin='riso'] .star.solved .core { fill: var(--blue); stroke: var(--blue); }
+[data-skin='riso'] .star.solved .halo { fill: var(--pink); opacity: .9; mix-blend-mode: var(--blend); translate: 1.4px 1.2px; }
+[data-skin='riso'] .star.m1 .halo { r: 1.7px; } [data-skin='riso'] .star.m2 .halo { r: 2.5px; } [data-skin='riso'] .star.m3 .halo { r: 3.5px; }
+[data-skin='riso'] .star .spike { stroke: var(--sd); stroke-width: 1; }
+[data-skin='riso'] .star.due .core { fill: var(--yellow); stroke: var(--text); stroke-width: 1.2; transform-box: fill-box; transform-origin: center;
+  animation: riso-wobble 1.3s var(--ease-out) infinite alternate var(--fd, 0s); }
+[data-skin='riso'] .star.due .halo { opacity: 0; animation: none; }
+[data-skin='riso'] .star.due .ring { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 1.5 2.5; }
+[data-skin='riso'] .star .name { font-weight: 700; }
+[data-skin='riso'] .star:focus-visible .name, [data-skin='riso'] .star.inspect .name { fill: var(--sd); }
+[data-skin='riso'] .catalogue h2 { line-height: .9; }
+[data-skin='riso'] .catalogue h3 { font: 800 28px/1 var(--font-display); font-stretch: 80%; border-bottom: 2.5px solid var(--text); }
+[data-skin='riso'] .catalogue li.solved::before { content: '●'; color: var(--blue); text-shadow: 1.5px 1px 0 var(--pink); }
+[data-skin='riso'] .catalogue li.due::before { content: '★'; color: var(--due); }
+
+/* ---------- problem page: panes as zine cards ---------- */
+[data-skin='riso'] h1.title { font: 800 clamp(48px, 5.4vw, 84px)/.9 var(--font-display); font-stretch: 74%; color: var(--blue); text-shadow: var(--misreg); }
+[data-skin='riso'] .meta .sep { color: var(--text-3); }
+[data-skin='riso'] .btn.solved { background: var(--yellow); color: var(--on-fill); border-color: var(--text); box-shadow: 3px 3px 0 var(--text); }
+[data-skin='riso'] .clock { font: 700 24px/1 var(--font-mono); }
+[data-skin='riso'] .panes { gap: 14px; padding: 0 14px 14px; border-top: 0; }
+[data-skin='riso'] .pane, [data-skin='riso'] .pane:last-child { border: 2.5px solid var(--text); border-radius: 24px; background: var(--raised); }
+[data-skin='riso'] .pane-h { background: radial-gradient(#ffffff66 1.1px, transparent 1.5px) 0 0 / 6px 6px, var(--pink); border-bottom: 2.5px solid var(--text); height: 42px; }
+[data-skin='riso'] .pane-h.kicker, [data-skin='riso'] .pane-h .num { color: var(--on-fill); }
+[data-skin='riso'] .prose code, [data-skin='riso'] .ex code, [data-skin='riso'] .rung code { background: var(--yellow); color: var(--on-fill); border: 0; border-radius: 6px; font-weight: 700; }
+[data-skin='riso'] .ex { border: 2px solid var(--text); border-radius: 18px; background: var(--bg); }
+[data-skin='riso'] .ex header { background: var(--yellow); color: var(--on-fill); border-bottom: 2px solid var(--text); }
+[data-skin='riso'] .ex dt, [data-skin='riso'] .ex dd { border-bottom: 1.5px dotted var(--text-3); }
+[data-skin='riso'] .ex dd.out { color: var(--sd); font-weight: 700; }
+[data-skin='riso'] .code { background: var(--raised); }
+[data-skin='riso'] .tabs { background: var(--bg); border-bottom: 2.5px solid var(--text); gap: 6px; padding: 0 8px; align-items: center; }
+[data-skin='riso'] .tabs [role='tab'] { border: 2px solid transparent; border-radius: 999px; padding: 6px 14px; font-weight: 700; }
+[data-skin='riso'] .tabs [role='tab'][aria-selected='true'] { background: var(--blue); color: var(--on-blue); border-color: var(--text); box-shadow: 2px 2px 0 var(--text); }
+[data-skin='riso'] .tabs select { font-weight: 700; color: var(--text); }
+[data-skin='riso'] .gutter { border-right: 2px dotted var(--text-3); color: var(--text-3); }
+[data-skin='riso'] .statusbar { background: var(--bg); border-top: 2.5px solid var(--text); color: var(--text-2); }
+[data-skin='riso'] .kw { color: var(--blue); font-weight: 700; } [data-skin='riso'] .str { color: var(--sd); } [data-skin='riso'] .num { color: var(--ood); }
+[data-skin='riso'] .fn { color: var(--dp); } [data-skin='riso'] .com { color: var(--text-2); }
+[data-skin='riso'] .notes section { border-bottom: 2px dotted var(--text); }
+[data-skin='riso'] .ladder::before { width: 3px; left: 10px; background: repeating-linear-gradient(var(--text) 0 6px, transparent 6px 11px); }
+[data-skin='riso'] .rung::before { width: 24px; height: 24px; left: -1px; border: 2.5px solid var(--text); background: var(--raised); color: var(--text); font-size: 11px; }
+[data-skin='riso'] .rung.open::before { background: var(--blue); border-color: var(--text); color: var(--on-blue); box-shadow: 2px 2px 0 var(--pink); }
+[data-skin='riso'] .rung.next::before { background: var(--yellow); border-color: var(--text); color: var(--on-fill); animation: riso-wobble 1.2s var(--ease-out) infinite alternate; }
+[data-skin='riso'] .rung h3 { font: 800 24px/1 var(--font-display); font-stretch: 80%; }
+[data-skin='riso'] .rung pre { background: var(--bg); border: 2px solid var(--text); border-radius: 14px; }
+[data-skin='riso'] .cost .t { stroke: var(--blue); filter: drop-shadow(2px 2px 0 var(--pink)); }
+[data-skin='riso'] .cost .s { stroke: var(--text); }
+[data-skin='riso'] .cost .lt { fill: var(--blue); }
+[data-skin='riso'] .cost .ghost { stroke: var(--text-2); stroke-opacity: .5; }
+[data-skin='riso'] .cost .budget { fill: color-mix(in oklab, var(--pink) 22%, transparent); }
+[data-skin='riso'] .cost .budget-l { fill: var(--sd); font-weight: 700; }
+[data-skin='riso'] .cost input[type='range'] { accent-color: var(--pink); }
+[data-skin='riso'] .verdict { background: var(--bg); border: 2px solid var(--text); border-radius: 14px; }
+[data-skin='riso'] .verdict b.ok { color: var(--ood); }
+[data-skin='riso'] .notes textarea { background: var(--bg); border: 2px solid var(--text); border-radius: 14px; }
+[data-skin='riso'] .rail button { border: 2.5px solid var(--text); color: var(--text); }
+[data-skin='riso'] .rail button.open { background: var(--blue); color: var(--on-blue); box-shadow: 2px 2px 0 var(--pink); }
+[data-skin='riso'] body.focus::before { display: none; }
+[data-skin='riso'] body.focus .clock { font-size: 32px; color: var(--on-fill); background: var(--yellow); border: 2.5px solid var(--text); border-radius: 999px; padding: 6px 18px; box-shadow: 3px 3px 0 var(--text); rotate: -2deg; }
+
+/* ---------- metro: outlined tracks that get inked in as you solve ---------- */
+[data-skin='riso'] .casing { display: inline; fill: none; stroke: var(--casing); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+[data-skin='riso'] .track { stroke: var(--bg); stroke-opacity: 1; stroke-width: 6; }
+[data-skin='riso'] .seg, [data-skin='riso'] .express { stroke-width: 6; }
+[data-skin='riso'] .seg.lit, [data-skin='riso'] .express.lit { filter: none; }
+[data-skin='riso'] .grid line { stroke: var(--text-3); }
+[data-skin='riso'] .st .glow { display: none; }
+[data-skin='riso'] .st .dot { fill: var(--raised); stroke: var(--text); stroke-width: 2.5; }
+[data-skin='riso'] .st.solved .dot { fill: var(--c); stroke: var(--text); }
+[data-skin='riso'] .st.due .dot { fill: var(--c); stroke: var(--text); transform-box: fill-box; transform-origin: center; animation: riso-wobble 1.2s var(--ease-out) infinite alternate; }
+[data-skin='riso'] .st.due .ring { stroke: var(--text); stroke-width: 2; stroke-dasharray: 3 3; }
+[data-skin='riso'] .st.next .ring { stroke: var(--text); stroke-width: 2; }
+[data-skin='riso'] .st .lbl { fill: var(--text-2); font-weight: 700; }
+[data-skin='riso'] .st.solved .lbl, [data-skin='riso'] .st.due .lbl { fill: var(--text); }
+[data-skin='riso'] .st:focus-visible .lbl, [data-skin='riso'] .st.inspect .lbl { fill: var(--sd); }
+[data-skin='riso'] .term rect { fill: var(--raised); stroke: var(--c); stroke-width: 3; }
+[data-skin='riso'] .term text, [data-skin='riso'][data-theme='light'] .term text { fill: var(--text); }
+[data-skin='riso'] .hub .halo { display: none; }
+[data-skin='riso'] .hub rect.body { fill: var(--yellow); stroke: var(--text); stroke-width: 3; rx: 44px; filter: drop-shadow(5px 5px 0 var(--text)); }
+[data-skin='riso'] .hub .t1 { fill: var(--on-fill); font: 800 30px var(--font-display); font-stretch: 76%; }
+[data-skin='riso'] .hub .t2, [data-skin='riso'] .hub .t3 { fill: var(--on-fill); font-weight: 700; }
+[data-skin='riso'] .legend-box { background: var(--raised); border: 2.5px solid var(--text); border-radius: 22px; box-shadow: 5px 5px 0 var(--pink); }
+[data-skin='riso'] .lines .sw { height: 9px; border-radius: 5px; border: 1.5px solid var(--casing); }
+[data-skin='riso'] .lines li button { font-weight: 700; }
+[data-skin='riso'] .legend-box .keys { border-top: 2px dotted var(--text); }
+[data-skin='riso'] .timetable h3 { font: 800 26px var(--font-display); font-stretch: 80%; }
+[data-skin='riso'] .timetable ol { border-left: 4px solid var(--c); }
+[data-skin='riso'] .timetable li::before { border: 2px solid var(--text); }
+[data-skin='riso'] .timetable li.solved::before { background: var(--c); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skin='riso'] .star.due .core, [data-skin='riso'] .st.due .dot, [data-skin='riso'] .rung.next::before { animation: none; }
+}
