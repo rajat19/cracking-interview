@@ -72,7 +72,7 @@ export const loadTopic = (category: ITopicCategory, topicId: string): ITopic | n
   };
 
   const solutionsFile = path.join(root, 'src/generated/solutions', category, `${topicId}.json`);
-  if (config.hasSolutions(category) && fs.existsSync(solutionsFile)) {
+  if (fs.existsSync(solutionsFile)) {
     topic.solutions = readJson<Record<string, ISolutionEntry>>(solutionsFile);
   }
   return topic;

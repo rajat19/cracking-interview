@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { ISolutionEntry } from '@/types/topic';
-import LANGUAGES_MAP from '@/config/language';
 
 // Lazy so the syntax highlighter isn't in the initial bundle of every problem page
 // (MdxContent references this component for all posts; few use it).
@@ -11,74 +10,12 @@ const SolutionTabs = lazy(() => import('@/components/SolutionTabs'));
 interface MdxCodeTabsProps {
   langs: string[];
   path: string;
+  // Files from this path's code folder, loaded at build time by MdxContent
+  solutions: Record<string, ISolutionEntry>;
 }
 
-// MdxCodeTabs now uses pre-generated solutions from SSG
-
-export function MdxCodeTabs({ langs, path }: MdxCodeTabsProps) {
-  const [solutions, setSolutions] = useState<Record<string, ISolutionEntry>>({});
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadSolutions = async () => {
-      setLoading(true);
-      try {
-        // Extract category and topic from path
-        // path format: "system-design/code/library-management" or "system-design/code/movie-booking/enums"
-        const pathParts = path.split('/');
-        const category = pathParts[0];
-
-        // Find the topic ID and subdirectory from the path
-        // Path format: "system-design/code/movie-booking/enums" or "dsa/code/basic-calculator"
-        const codeIndex = pathParts.indexOf('code');
-        const topicId =
-          codeIndex >= 0 && codeIndex + 1 < pathParts.length
-            ? pathParts[codeIndex + 1]
-            : pathParts[pathParts.length - 1];
-        const subDirectory =
-          codeIndex >= 0 && codeIndex + 2 < pathParts.length ? pathParts[codeIndex + 2] : null;
-
-        try {
-          // Load individual solution file for better performance
-          const solutionsModule = await import(`@/generated/solutions/${category}/${topicId}.json`);
-          const allSolutions = solutionsModule.default as Record<string, any>;
-
-          let filteredSolutions = allSolutions;
-
-          // If we have a subdirectory, filter solutions to only show those from that subdirectory
-          if (subDirectory) {
-            filteredSolutions = Object.fromEntries(
-              Object.entries(allSolutions).filter(([key, solution]) =>
-                key.startsWith(`${subDirectory}_`)
-              )
-            );
-          }
-
-          setSolutions(filteredSolutions);
-        } catch {
-          setSolutions({});
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadSolutions();
-  }, [path, langs]);
-
-  if (loading) {
-    return (
-      <div className="my-6 rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-800">
-        <div className="flex items-center space-x-2">
-          <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-blue-600"></div>
-          <span className="text-sm text-gray-600 dark:text-gray-400">Loading code examples...</span>
-        </div>
-      </div>
-    );
-  }
-
-  // Check if we have any solutions
-  if (!solutions || Object.keys(solutions).length === 0) {
+export function MdxCodeTabs({ langs, path, solutions }: MdxCodeTabsProps) {
+  if (Object.keys(solutions).length === 0) {
     return (
       <div className="my-6 rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-800">
         <div className="text-sm text-gray-600 dark:text-gray-400">

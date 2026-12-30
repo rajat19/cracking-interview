@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { TopicContent } from '@/components/topic/TopicContent';
 import { MdxContent } from '@/components/mdx/MdxContent';
 import { getConfig } from '@/config/categoryConfig';
-import { SITE_URL } from '@/config';
+import config, { SITE_URL } from '@/config';
 import { CATEGORIES, loadTopic, loadTopicsList } from '@/lib/topicLoader';
 import { topicPath } from '@/lib/utils';
 import type { ITopicCategory } from '@/types/topic';
@@ -44,11 +44,16 @@ export default async function ProblemPage({ params }: PageProps) {
   const { category, slug } = await params;
   const topic = loadTopic(category as ITopicCategory, slug);
   if (!topic) notFound();
-  // The MDX body is rendered here at build time; don't also ship it as a prop.
-  const { content, ...rest } = topic;
+  // The MDX body is rendered here at build time; don't also ship it as a prop. Solutions show
+  // as tabs under the problem (DSA) or inline through <MdxCodeTabs> (system design), not both.
+  const { content, solutions, ...rest } = topic;
+  const typedCategory = category as ITopicCategory;
   return (
-    <TopicContent topic={rest} category={category as ITopicCategory}>
-      <MdxContent source={content ?? ''} />
+    <TopicContent
+      topic={config.hasSolutions(typedCategory) ? { ...rest, solutions } : rest}
+      category={typedCategory}
+    >
+      <MdxContent source={content ?? ''} solutions={solutions} />
     </TopicContent>
   );
 }
