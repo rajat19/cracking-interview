@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en" data-cat="dsa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sky · Pattern Constellation · Night Shift prototype</title>
+<link rel="stylesheet" href="nightshift.css">
+<style>
+  .sky { position: relative; height: calc(100vh - 52px); min-height: 600px; overflow: hidden;
+    background: radial-gradient(ellipse 70% 60% at 58% 55%, color-mix(in oklab, var(--accent) 5%, var(--bg)), var(--bg) 70%); }
+  [data-theme='light'] .sky { background: radial-gradient(ellipse 80% 70% at 55% 55%, var(--raised), var(--bg) 75%); }
+  #sky { position: absolute; inset: 0 0 52px 0; width: 100%; height: calc(100% - 52px); display: block; --zs: 1; --zf: 1; --zl: 1; }
+
+  /* HUD */
+  .hud { position: absolute; z-index: 5; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+  .lede { left: var(--s-6); top: var(--s-6); max-width: 560px; transition: opacity var(--t-base) var(--ease-out), translate var(--t-base) var(--ease-out); }
+  .lede h1 { font-size: clamp(44px, 5.4vw, 84px); line-height: .95; margin: var(--s-3) 0 var(--s-3); }
+  .lede h1 em { color: var(--accent); font-style: italic; }
+  .lede p.prose { margin: 0; color: var(--text-2); font-size: var(--fs-prose); max-width: 30em; }
+  .zoomed .lede { opacity: 0; translate: 0 -8px; pointer-events: none; }
+  .pattern-head { left: var(--s-6); top: var(--s-6); max-width: 420px; opacity: 0; translate: 0 8px; pointer-events: none; transition: opacity var(--t-base) var(--ease-out), translate var(--t-base) var(--ease-out); }
+  .zoomed .pattern-head { opacity: 1; translate: 0 0; pointer-events: auto; }
+  .pattern-head h2 { font-size: clamp(40px, 4.4vw, 68px); line-height: 1; margin: var(--s-2) 0 var(--s-4); font-style: italic; }
+  .meter { display: flex; gap: 3px; margin: var(--s-3) 0; flex-wrap: wrap; max-width: 360px; }
+  .meter i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--text-3); }
+  .meter i.solved { background: var(--accent); border-color: var(--accent); box-shadow: var(--glow); }
+  .meter i.due { border-color: var(--due); border-style: dashed; }
+  .hint-keys { font-size: var(--fs-2xs); color: var(--text-2); display: flex; gap: var(--s-3); flex-wrap: wrap; margin-top: var(--s-4); }
+
+  .flicker { margin-top: var(--s-5); }
+  .flicker h2 { margin: 0 0 var(--s-2); }
+  .flicker ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .flicker button { all: unset; cursor: pointer; font-size: var(--fs-2xs); padding: 5px 8px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill);
+    background: color-mix(in oklab, var(--surface) 85%, transparent); display: inline-flex; gap: 6px; align-items: center; }
+  .flicker button:hover, .flicker button:focus-visible { border-color: var(--due); outline: none; }
+  .flicker .g { color: var(--due); animation: flick 3.2s infinite; }
+  .flicker .more { font-size: var(--fs-2xs); color: var(--text-2); align-self: center; padding-left: 4px; }
+  .bar { left: var(--s-6); right: var(--s-6); bottom: var(--s-4); display: flex; align-items: center; gap: var(--s-5); font-size: var(--fs-2xs); color: var(--text-2); }
+  .crumbs { display: flex; gap: var(--s-2); align-items: center; font-size: var(--fs-xs); }
+  .crumbs button { all: unset; cursor: pointer; color: var(--text); padding: 4px 6px; border-radius: var(--r-1); }
+  .crumbs button:focus-visible { outline: 2px solid var(--accent); }
+  .crumbs .here { color: var(--accent); }
+  .legend { display: flex; gap: var(--s-4); flex-wrap: wrap; margin-left: auto; }
+  .legend span { display: inline-flex; gap: 6px; align-items: center; }
+  .lg { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .lg.solved { background: var(--accent); box-shadow: var(--glow); }
+  .lg.due { border: 1.5px dashed var(--due); }
+  .lg.new { border: 1px solid var(--text-2); }
+
+  /* SVG sky */
+  .dust circle { fill: var(--text); }
+  .frame { fill: none; stroke: var(--hairline); vector-effect: non-scaling-stroke; }
+  .tick { stroke: var(--hairline-strong); vector-effect: non-scaling-stroke; }
+  .ticklabel { fill: var(--text-3); font: 500 calc(10px * var(--zf)) var(--font-mono); letter-spacing: .08em; }
+  .const { cursor: zoom-in; outline: none; transition: opacity var(--t-slow) var(--ease-out); }
+  .const .hit { fill: transparent; }
+  .const .edge { stroke: var(--text-3); stroke-opacity: .32; stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke var(--t-base), stroke-opacity var(--t-base); }
+  .const .edge.lit { stroke: var(--accent); stroke-opacity: .55; }
+  .const:hover .edge, .const:focus-visible .edge { stroke-opacity: .7; }
+  .const:focus-visible .hit { stroke: var(--accent); stroke-dasharray: 2 6; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .clabel { transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) scale(var(--zf)); pointer-events: none; transition: opacity var(--t-base); }
+  .clabel .n { fill: var(--text-2); font: italic 400 17px var(--font-display); letter-spacing: .02em; text-anchor: middle; }
+  .clabel .c { fill: var(--text-3); font: 500 9.5px var(--font-mono); letter-spacing: .12em; text-anchor: middle; text-transform: uppercase; }
+  .const:hover .clabel .n, .const:focus-visible .clabel .n { fill: var(--text); }
+  .zoomed .const:not(.active) { opacity: .14; }
+  .zoomed .const.active { cursor: default; }
+  .zoomed .const.active .clabel { opacity: 0; }
+
+  .star { transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) scale(var(--zs)); outline: none; }
+  .star .core { fill: var(--text-3); }
+  .star .halo { fill: url(#halo); opacity: 0; }
+  .star .ring { fill: none; stroke: none; }
+  .star .spike { stroke: var(--accent); stroke-width: .6; opacity: 0; }
+  .star .name { fill: var(--text); font: 500 calc(11px * var(--zl)) var(--font-mono); opacity: 0; pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  .star .tap { fill: transparent; }
+  .star.solved .core, .star.due .core { fill: var(--accent); }
+  .star.solved .halo { opacity: .9; }
+  .star.solved.m3 .spike { opacity: .8; }
+  .star.due .core { fill: var(--due); animation: flick var(--fl, 3.1s) infinite var(--fd, 0s); }
+  .star.due .halo { opacity: .5; fill: url(#halo-due); animation: flick var(--fl, 3.1s) infinite var(--fd, 0s); }
+  .star.due .ring { stroke: var(--due); stroke-width: 1; stroke-dasharray: 2 3; animation: spin 14s linear infinite; transform-origin: 0 0; }
+  @keyframes flick { 0%, 100% { opacity: 1; } 6% { opacity: .25; } 8% { opacity: .95; } 41% { opacity: .85; } 43% { opacity: .2; } 47% { opacity: 1; } 70% { opacity: .7; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .zoomed .active .star .name { opacity: .92; transition: opacity var(--t-base) var(--t-base); }
+  .zoomed .active .star { cursor: pointer; }
+  .zoomed .active .star .name.hide { opacity: 0; }
+  .zoomed .active .star:focus-visible .name, .zoomed .active .star.inspect .name { opacity: 1; }
+  .star:focus-visible .ring, .star.inspect .ring { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: none; animation: none; }
+  .star:focus-visible .name, .star.inspect .name { fill: var(--accent); }
+
+  [data-theme='light'] .star .core { fill: var(--raised); stroke: var(--text-2); stroke-width: .9; }
+  [data-theme='light'] .star.solved .core { fill: var(--accent); stroke: var(--accent); }
+  [data-theme='light'] .star.due .core { fill: var(--due); stroke: var(--due); }
+  [data-theme='light'] .star.solved .halo { opacity: .35; }
+  [data-theme='light'] .dust circle { fill: var(--text-2); }
+
+  /* inspector card */
+  .card { position: absolute; z-index: 8; width: 320px; background: var(--overlay); border: 1px solid var(--hairline-strong); border-radius: var(--r-3);
+    padding: var(--s-4); box-shadow: 0 24px 60px -20px #000c; font-size: var(--fs-xs); }
+  [data-theme='light'] .card { box-shadow: 0 18px 40px -22px #3a2f1a66; }
+  .card[hidden] { display: none; }
+  .card h3 { font: 400 30px/1.05 var(--font-display); margin: var(--s-2) 0 var(--s-3); }
+  .card .row { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; }
+  .card dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px var(--s-3); margin: var(--s-3) 0; }
+  .card dt { color: var(--text-2); } .card dd { margin: 0; color: var(--text); }
+  .card .chips { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: var(--s-3); }
+  .card .acts { display: flex; gap: var(--s-2); flex-wrap: wrap; border-top: 1px solid var(--hairline); padding-top: var(--s-3); }
+  .status { font: 500 var(--fs-2xs)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .status.solved { color: var(--accent); } .status.due { color: var(--due); } .status.new { color: var(--text-2); }
+  .card .keys { color: var(--text-2); font-size: var(--fs-2xs); margin-top: var(--s-3); display: flex; gap: var(--s-3); flex-wrap: wrap; }
+
+  /* catalogue (list fallback) */
+  .catalogue { padding: var(--s-8) var(--s-6) var(--s-9); border-top: 1px solid var(--hairline); }
+  .catalogue header { display: flex; justify-content: space-between; align-items: end; gap: var(--s-5); flex-wrap: wrap; margin-bottom: var(--s-6); }
+  .catalogue h2 { font-size: var(--fs-3xl); margin: var(--s-2) 0 0; line-height: 1; }
+  .catalogue .cols { columns: 300px 4; column-gap: var(--s-6); }
+  .catalogue section { break-inside: avoid; margin-bottom: var(--s-6); }
+  .catalogue h3 { font: italic 400 26px/1.1 var(--font-display); margin: 0 0 var(--s-1); display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); border-bottom: 1px solid var(--hairline); padding-bottom: var(--s-2); }
+  .catalogue h3 small { font: 500 var(--fs-2xs) var(--font-mono); color: var(--text-2); font-style: normal; letter-spacing: .08em; }
+  .catalogue ol { list-style: none; margin: var(--s-2) 0 0; padding: 0; font-size: var(--fs-xs); }
+  .catalogue li { display: grid; grid-template-columns: 14px 1fr auto; gap: var(--s-2); padding: 3px 0; align-items: baseline; }
+  .catalogue li::before { content: '·'; color: var(--text-3); text-align: center; }
+  .catalogue li.solved::before { content: '●'; color: var(--accent); }
+  .catalogue li.due::before { content: '✧'; color: var(--due); }
+  .catalogue li a { text-decoration: none; } .catalogue li a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+  .catalogue li .d { color: var(--text-2); font-size: var(--fs-2xs); }
+
+  @media (max-width: 900px) {
+    .sky { height: auto; min-height: 0; overflow: visible; }
+    #sky { position: relative; height: auto; aspect-ratio: 16 / 9; }
+    .hud { position: relative; inset: auto; padding: var(--s-4); }
+    .lede, .pattern-head, .bar { left: auto; right: auto; top: auto; bottom: auto; width: auto; max-width: none; }
+    .zoomed .lede, .pattern-head { display: none; } .zoomed .pattern-head { display: block; }
+    .bar { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#catalogue">Skip to the list of every problem</a>
+<header class="masthead" data-page="sky"></header>
+<script src="nightshift.js"></script>
+
+<main>
+  <section class="sky" id="skywrap" aria-label="Pattern constellation map">
+    <div class="hud lede">
+      <p class="kicker" id="kicker">DSA · loading the sky…</p>
+      <h1 class="serif" id="headline">The sky, tonight.</h1>
+      <p class="prose" id="insight"></p>
+      <div class="flicker"><h2 class="kicker" id="due-h">Flickering tonight · <span id="due-n"></span></h2><ol id="due-list" aria-labelledby="due-h"></ol></div>
+    </div>
+    <div class="hud pattern-head" aria-live="polite">
+      <p class="kicker" id="ph-kicker">Constellation</p>
+      <h2 class="serif" id="ph-name"></h2>
+      <div class="meter" id="ph-meter" aria-hidden="true"></div>
+      <p class="muted" id="ph-stats" style="margin:0;font-size:var(--fs-xs)"></p>
+      <div class="hint-keys"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>space</kbd> solved</span><span><kbd>R</kbd> review</span><span><kbd>esc</kbd> back to sky</span></div>
+    </div>
+
+    <svg id="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Constellations. Tab to a pattern and press Enter to zoom in." aria-describedby="sky-help">
+      <defs>
+        <radialGradient id="halo"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--accent);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient>
+        <radialGradient id="halo-due"><stop offset="0" style="stop-color:var(--due);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--due);stop-opacity:0"/></radialGradient>
+      </defs>
+      <g class="dust" id="dust" aria-hidden="true"></g>
+      <g id="chart" aria-hidden="true"></g>
+      <g id="consts"></g>
+    </svg>
+    <p id="sky-help" class="sr-only">Each pattern is a constellation and each problem is a star. Lit stars are solved, flickering stars are due for review, dim stars are not solved yet. A complete list follows the map.</p>
+
+    <div class="card" id="card" hidden aria-hidden="true"></div>
+
+    <div class="hud bar">
+      <nav class="crumbs" aria-label="Zoom level"><button id="crumb-sky">The sky</button><span id="crumb-sep" hidden>/</span><span id="crumb-here" class="here"></span></nav>
+      <div class="legend" aria-hidden="true">
+        <span><i class="lg solved"></i>lit · solved</span><span><i class="lg due"></i>flickering · review due</span><span><i class="lg new"></i>dim · not yet</span>
+        <span>size = magnitude: ⋅ easy ∙ medium ✦ hard</span>
+      </div>
+      <a class="btn" href="#catalogue">List view <kbd>L</kbd></a>
+    </div>
+  </section>
+
+  <section class="catalogue" id="catalogue" tabindex="-1" aria-labelledby="cat-h">
+    <header>
+      <div><p class="kicker">List view · same data as the map</p><h2 class="serif" id="cat-h">The star catalogue</h2></div>
+      <div style="display:flex;gap:8px"><button class="btn" id="reset">Reset demo progress</button><button class="btn" id="clear">Start from zero</button></div>
+    </header>
+    <div class="cols" id="cols"></div>
+  </section>
+</main>
+
+<script>
+(async () => {
+  const { problems, patterns } = await NS.data;
+  const W = 1600, H = 900;
+  const svg = document.getElementById('sky');
+  const wrap = document.getElementById('skywrap');
+  const NS_SVG = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS_SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.append(e); return e; };
+  const byPattern = Object.fromEntries(patterns.map(p => [p.id, { ...p, stars: problems.filter(x => x.pattern === p.id) }]));
+  const consts = Object.values(byPattern);
+  const byId = Object.fromEntries(problems.map(p => [p.id, p]));
+  const prog = NS.progress.load(problems);
+  const status = id => prog[id] || 'new';
+
+  // Background dust and a star-atlas frame.
+  const r0 = NS.rng(7);
+  const dust = document.getElementById('dust');
+  for (let i = 0; i < 520; i++) el('circle', { cx: r0() * W, cy: r0() * H, r: (r0() ** 3 * 1.1 + .25).toFixed(2), opacity: (r0() * .35 + .08).toFixed(2) }, dust);
+  const chart = document.getElementById('chart');
+  el('rect', { class: 'frame', x: 12, y: 12, width: W - 24, height: H - 24 }, chart);
+  for (let i = 1; i < 16; i++) {
+    const x = i * 100;
+    el('line', { class: 'tick', x1: x, x2: x, y1: 12, y2: i % 2 ? 18 : 24 }, chart);
+    el('line', { class: 'tick', x1: x, x2: x, y1: H - 12, y2: H - (i % 2 ? 18 : 24) }, chart);
+    if (i % 2 === 0) el('text', { class: 'ticklabel', x: x + 4, y: H - 20 }, chart).textContent = `${String(i + 2).padStart(2, '0')}h`;
+  }
+  for (let j = 1; j < 9; j++) {
+    const y = j * 100;
+    el('line', { class: 'tick', y1: y, y2: y, x1: W - 12, x2: W - (j % 2 ? 18 : 24) }, chart);
+    if (j % 2 === 0) el('text', { class: 'ticklabel', x: W - 52, y: y - 4 }, chart).textContent = `${60 - j * 15 >= 0 ? '+' : '−'}${Math.abs(60 - j * 15)}°`;
+  }
+
+  // Pack constellations on an elliptical spiral, around the HUD.
+  // ponytail: greedy spiral packing, swap for d3-force if pattern count grows past ~40.
+  const avoid = [[0, 0, 720, 420], [0, H - 70, W, H]];
+  let k = 1;
+  for (let tries = 0; tries < 12; tries++, k *= .93) {
+    const placed = [];
+    const ok = [...consts].sort((a, b) => b.count - a.count).every(c => {
+      const R = (18 + 14 * Math.sqrt(c.count)) * k;
+      for (let t = 0; t < 6000; t++) {
+        const a = t * .19, d = t * .45;
+        const x = 900 + Math.cos(a) * d * 1.75, y = 500 + Math.sin(a) * d;
+        if (x - R < 40 || x + R > W - 60 || y - R < 40 || y + R + 30 > H - 40) continue;
+        if (avoid.some(([x0, y0, x1, y1]) => x + R > x0 && x - R < x1 && y + R + 30 > y0 && y - R < y1)) continue;
+        if (placed.some(p => Math.hypot(p.x - x, p.y - y) < p.R + R + 44)) continue;
+        Object.assign(c, { x, y, R }); placed.push(c); return true;
+      }
+      return false;
+    });
+    if (ok) break;
+  }
+
+  // Stars: phyllotaxis inside a tilted ellipse, easy problems at the core, hard ones on the rim. MST edges.
+  const order = { easy: 0, medium: 1, hard: 2 };
+  for (const c of consts) {
+    const r = NS.rng(NS.hash(c.id));
+    const stretch = 1 + r() * .45, tilt = r() * Math.PI, n = c.stars.length;
+    c.stars.sort((a, b) => order[a.difficulty] - order[b.difficulty] || a.title.localeCompare(b.title));
+    c.pts = c.stars.map((s, i) => {
+      const rr = n === 1 ? 0 : c.R * .86 * Math.sqrt((i + .6) / n) * (1 + (r() - .5) * .3);
+      const th = i * 2.39996 + r() * .5;
+      const lx = Math.cos(th) * rr * Math.sqrt(stretch), ly = Math.sin(th) * rr / Math.sqrt(stretch);
+      return { s, x: c.x + lx * Math.cos(tilt) - ly * Math.sin(tilt), y: c.y + lx * Math.sin(tilt) + ly * Math.cos(tilt) };
+    });
+    const inTree = [0], edges = [];
+    while (inTree.length < n) {
+      let best = [Infinity];
+      for (const i of inTree) c.pts.forEach((q, j) => { if (!inTree.includes(j)) { const d = Math.hypot(q.x - c.pts[i].x, q.y - c.pts[i].y); if (d < best[0]) best = [d, i, j]; } });
+      inTree.push(best[2]); edges.push([best[1], best[2]]);
+    }
+    c.edges = edges;
+    c.bottom = Math.max(...c.pts.map(p => p.y)) + 22;
+  }
+
+  // Render.
+  const host = document.getElementById('consts');
+  const mags = { easy: [1.5, 'm1'], medium: [2.3, 'm2'], hard: [3.3, 'm3'] };
+  for (const c of consts) {
+    const g = el('g', { class: 'const', id: 'c-' + c.id, tabindex: 0, role: 'button', 'data-id': c.id }, host);
+    c.g = g;
+    el('circle', { class: 'hit', cx: c.x, cy: c.y, r: c.R + 14 }, g);
+    c.edgeEls = c.edges.map(([a, b]) => el('line', { class: 'edge', x1: c.pts[a].x, y1: c.pts[a].y, x2: c.pts[b].x, y2: c.pts[b].y }, g));
+    const lab = el('g', { class: 'clabel', style: `--x:${c.x};--y:${c.bottom}` }, g);
+    el('text', { class: 'n', y: 0 }, lab).textContent = c.name;
+    c.countEl = el('text', { class: 'c', y: 14 }, lab);
+    c.pts.forEach((p, i) => {
+      const [rad, m] = mags[p.s.difficulty];
+      const sg = el('g', { class: `star ${m}`, tabindex: -1, role: 'button', 'data-id': p.s.id, 'data-i': i, style: `--x:${p.x.toFixed(1)};--y:${p.y.toFixed(1)};--fl:${(2.6 + NS.rng(NS.hash(p.s.id))() * 2).toFixed(2)}s;--fd:-${(NS.rng(NS.hash(p.s.id) + 1)() * 3).toFixed(2)}s` }, g);
+      el('circle', { class: 'tap', r: 12 }, sg);
+      el('circle', { class: 'halo', r: rad * 6 }, sg);
+      el('path', { class: 'spike', d: `M-${rad * 5} 0H${rad * 5}M0 -${rad * 5}V${rad * 5}` }, sg);
+      el('circle', { class: 'ring', r: rad + 4 }, sg);
+      el('circle', { class: 'core', r: rad }, sg);
+      el('text', { class: 'name', x: rad + 8, y: 3.5, 'data-off': rad + 8 }, sg).textContent = p.s.title;
+      p.g = sg;
+    });
+  }
+
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  const num = n => words[n] ?? String(n);
+  const lit = id => status(id) !== 'new';
+  function paint() {
+    let litN = 0;
+    for (const c of consts) {
+      let s = 0, d = 0;
+      c.pts.forEach(p => {
+        const st = status(p.s.id);
+        p.g.classList.remove('solved', 'due'); if (st !== 'new') p.g.classList.add(st);
+        p.g.setAttribute('aria-label', `${p.s.title}, ${p.s.difficulty}, ${st === 'new' ? 'not solved' : st === 'due' ? 'solved, review due' : 'solved'}`);
+        if (st === 'solved') s++; if (st === 'due') d++;
+      });
+      c.solved = s; c.due = d; litN += s + d;
+      c.edgeEls.forEach((e, i) => e.classList.toggle('lit', lit(c.pts[c.edges[i][0]].s.id) && lit(c.pts[c.edges[i][1]].s.id)));
+      c.countEl.textContent = `${c.count} star${c.count > 1 ? "s" : ""} · ${s + d} lit`;
+      c.g.setAttribute('aria-label', `${c.name}: ${c.count} problems, ${s + d} solved, ${d} due for review. Press Enter to zoom in.`);
+    }
+    const due = problems.filter(p => status(p.id) === 'due');
+    document.getElementById('kicker').textContent = `DSA · ${problems.length} stars · ${consts.length} constellations · ${new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`;
+    document.getElementById('headline').innerHTML = `<em>${litN}</em> of ${problems.length} stars lit.`;
+    const close = consts.filter(c => c.count >= 4 && c.count - c.solved - c.due > 0).sort((a, b) => (a.count - a.solved - a.due) - (b.count - b.solved - b.due) || b.count - a.count)[0];
+    const left = close ? close.count - close.solved - close.due : 0;
+    document.getElementById('insight').textContent = (close ? `${close.name} is ${num(left)} star${left > 1 ? 's' : ''} from complete. ` : 'Every constellation is complete. ') +
+      (due.length ? `${num(due.length)[0].toUpperCase() + num(due.length).slice(1)} are flickering: review them before they fade.` : 'Nothing is due tonight.');
+    document.getElementById('due-n').textContent = due.length;
+    document.getElementById('due-list').innerHTML = due.slice(0, 7).map(p =>
+      `<li><button data-id="${p.id}" title="${byPattern[p.pattern].name} · ${p.difficulty}"><span class="g" aria-hidden="true">✧</span>${NS.esc(p.title)}</button></li>`).join('') +
+      (due.length > 7 ? `<li class="more">+${due.length - 7} more</li>` : '');
+    document.getElementById('cols').innerHTML = consts.map(c => `<section aria-labelledby="h-${c.id}"><h3 id="h-${c.id}">${c.name}<small>${c.solved + c.due}/${c.count} lit</small></h3><ol>${c.pts.map(p => {
+      const st = status(p.s.id);
+      return `<li class="${st}"><a href="problem.html?id=${p.s.id}"><span class="sr-only">${st === 'new' ? 'Not solved: ' : st === 'due' ? 'Review due: ' : 'Solved: '}</span>${NS.esc(p.s.title)}</a><span class="d">${p.s.difficulty}</span></li>`;
+    }).join('')}</ol></section>`).join('');
+    if (active) head(active);
+    if (inspected) inspect(inspected);
+  }
+
+  // Zoom: tween the viewBox; star glyphs counter-scale so they stay crisp and readable.
+  let vb = [0, 0, W, H], active = null, inspected = null, raf;
+  const setVB = v => {
+    vb = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' '));
+    const z = W / v[2];
+    svg.style.setProperty('--zf', 1 / z); svg.style.setProperty('--zs', z ** -.72); svg.style.setProperty('--zl', z ** -.28);
+  };
+  const tween = (to, done = () => {}) => {
+    cancelAnimationFrame(raf);
+    if (NS.reducedMotion()) { setVB(to); return done(); }
+    const from = vb, t0 = performance.now(), dur = 720;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    const step = now => { const t = Math.min(1, (now - t0) / dur), e = ease(t); setVB(from.map((f, i) => f + (to[i] - f) * e)); if (t < 1) raf = requestAnimationFrame(step); else done(); };
+    raf = requestAnimationFrame(step);
+  };
+  // Greedy map labelling: important stars first, try right then left of the star, else show the name only on focus.
+  function placeLabels(c) {
+    const box = r => [r.left - 2, r.top - 1, r.right + 2, r.bottom + 1];
+    const taken = c.pts.map(p => box(p.g.querySelector('.core').getBoundingClientRect()));
+    const free = a => !taken.some(b => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
+    const rank = p => ({ hard: 0, medium: 1, easy: 2 })[p.s.difficulty] - (status(p.s.id) === 'due' ? 3 : 0);
+    [...c.pts].sort((a, b) => rank(a) - rank(b)).forEach(p => {
+      const t = p.g.querySelector('.name'), off = +t.dataset.off;
+      for (const side of [1, -1]) {
+        t.setAttribute('x', side * off); t.style.textAnchor = side > 0 ? 'start' : 'end';
+        const b = box(t.getBoundingClientRect());
+        if (free(b)) { taken.push(b); t.classList.remove('hide'); return; }
+      }
+      t.setAttribute('x', off); t.style.textAnchor = 'start'; t.classList.add('hide');
+    });
+  }
+  function head(c) {
+    document.getElementById('ph-kicker').textContent = `Constellation ${consts.indexOf(c) + 1} of ${consts.length}`;
+    document.getElementById('ph-name').textContent = c.name;
+    document.getElementById('ph-meter').innerHTML = c.pts.map(p => `<i class="${status(p.s.id)}"></i>`).join('');
+    const e = c.stars.filter(s => s.difficulty === 'easy').length, h = c.stars.filter(s => s.difficulty === 'hard').length;
+    document.getElementById('ph-stats').textContent = `${c.solved + c.due} of ${c.count} lit · ${c.due} flickering · ${e} easy, ${c.count - e - h} medium, ${h} hard`;
+  }
+  function zoomTo(c, focusStar = 0) {
+    active = c; wrap.classList.add('zoomed');
+    consts.forEach(o => { o.g.classList.toggle('active', o === c); o.g.setAttribute('tabindex', o === c ? -1 : 0); });
+    const xs = c.pts.map(p => p.x), ys = c.pts.map(p => p.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const w = Math.max((x1 - x0) * 1.9 + 160, (y1 - y0 + 90) * W / H, W / 7);
+    const h = w * H / W;
+    c.pts.forEach(p => p.g.querySelector('.name').classList.add('hide'));
+    tween([(x0 + x1) / 2 - w * .58, (y0 + y1) / 2 - h * .5, w, h], () => active === c && placeLabels(c));
+    head(c);
+    document.getElementById('crumb-sep').hidden = false;
+    document.getElementById('crumb-here').textContent = c.name;
+    history.replaceState(null, '', '#' + c.id);
+    c.pts.forEach((p, i) => p.g.setAttribute('tabindex', i === focusStar ? 0 : -1));
+    c.pts[focusStar].g.focus({ preventScroll: true });
+  }
+  function zoomOut() {
+    const c = active; if (!c) return;
+    active = null; uninspect(); wrap.classList.remove('zoomed');
+    consts.forEach(o => { o.g.classList.remove('active'); o.g.setAttribute('tabindex', 0); o.pts.forEach(p => p.g.setAttribute('tabindex', -1)); });
+    tween([0, 0, W, H]);
+    document.getElementById('crumb-sep').hidden = true;
+    document.getElementById('crumb-here').textContent = '';
+    history.replaceState(null, '', location.pathname);
+    c.g.focus({ preventScroll: true });
+  }
+
+  // Inspector card follows focus or hover.
+  const card = document.getElementById('card');
+  function inspect(id) {
+    const p = byId[id], st = status(id), c = byPattern[p.pattern];
+    document.querySelectorAll('.star.inspect').forEach(s => s.classList.remove('inspect'));
+    const pt = c.pts.find(q => q.s.id === id); pt.g.classList.add('inspect');
+    inspected = id;
+    card.innerHTML = `
+      <div class="row"><span class="kicker">${c.name}${p.leetid ? ' · LC ' + p.leetid : ''}</span><span class="status ${st}" style="margin-left:auto">${st === 'new' ? 'not yet' : st === 'due' ? '✧ review due' : '● solved'}</span></div>
+      <h3 id="card-title">${NS.esc(p.title)}</h3>
+      <div class="row">${NS.mag(p.difficulty)}<span class="muted">${p.companies.length ? `asked at ${p.companies.slice(0, 3).join(', ')}${p.companies.length > 3 ? ' +' + (p.companies.length - 3) : ''}` : ''}</span></div>
+      <dl><dt>time</dt><dd>${NS.esc(p.tc || '—')}</dd><dt>space</dt><dd>${NS.esc(p.sc || '—')}</dd></dl>
+      <div class="chips">${p.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+      <div class="acts"><a class="btn primary" href="problem.html?id=${id}" data-open>Open problem →</a>
+        <button class="btn" data-set="${st === 'new' ? 'solved' : 'new'}">${st === 'new' ? 'Mark solved' : 'Mark unsolved'}</button>
+        ${st !== 'due' ? '<button class="btn" data-set="due">Review due</button>' : ''}</div>`;
+    card.hidden = false;
+    const sr = pt.g.querySelector('.core').getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    let left = sr.right - wr.left + 28, top = sr.top - wr.top - 40;
+    if (left + 330 > wr.width) left = sr.left - wr.left - 350;
+    top = Math.max(70, Math.min(top, wr.height - card.offsetHeight - 70));
+    card.style.left = left + 'px'; card.style.top = top + 'px';
+  }
+  function uninspect() { card.hidden = true; inspected = null; document.querySelectorAll('.star.inspect').forEach(s => s.classList.remove('inspect')); }
+  card.addEventListener('click', e => {
+    const b = e.target.closest('[data-set]');
+    if (b) NS.progress.set(inspected, b.dataset.set === 'new' ? null : b.dataset.set);
+    if (e.target.closest('[data-open]')) card.querySelector('h3').style.viewTransitionName = 'problem-title';
+  });
+  addEventListener('progress', paint);
+
+  // Pointer.
+  svg.addEventListener('click', e => {
+    const star = e.target.closest('.star'), c = e.target.closest('.const');
+    if (active && star && star.closest('.const') === active.g) { star.focus(); inspect(star.dataset.id); return; }
+    if (c) { const cc = byPattern[c.dataset.id]; zoomTo(cc, star ? +star.dataset.i : 0); if (star) inspect(star.dataset.id); return; }
+    if (active) zoomOut();
+  });
+  svg.addEventListener('pointerover', e => { const s = e.target.closest('.star'); if (active && s && s.closest('.const') === active.g) inspect(s.dataset.id); });
+  document.getElementById('crumb-sky').onclick = zoomOut;
+  document.getElementById('due-list').addEventListener('click', e => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    const c = byPattern[byId[b.dataset.id].pattern]; const i = c.pts.findIndex(p => p.s.id === b.dataset.id);
+    zoomTo(c, i); setTimeout(() => inspect(b.dataset.id), NS.reducedMotion() ? 0 : 760);
+  });
+
+  // Keyboard: Enter zooms into a pattern; arrows move between stars spatially; Space/R set status; Esc backs out.
+  svg.addEventListener('focusin', e => { const s = e.target.closest('.star'); if (s && active) setTimeout(() => inspect(s.dataset.id), 0); });
+  svg.addEventListener('keydown', e => {
+    const star = e.target.closest('.star'), c = e.target.closest('.const');
+    if (!active && c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zoomTo(byPattern[c.dataset.id]); return; }
+    if (!active || !star) return;
+    const i = +star.dataset.i, me = active.pts[i];
+    const dirs = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+    if (dirs[e.key]) {
+      e.preventDefault();
+      const [dx, dy] = dirs[e.key];
+      let best = null, bs = Infinity;
+      active.pts.forEach((q, j) => {
+        const vx = q.x - me.x, vy = q.y - me.y, along = vx * dx + vy * dy;
+        if (j === i || along <= 0) return;
+        const score = along + 2.2 * Math.abs(vx * dy - vy * dx);
+        if (score < bs) { bs = score; best = j; }
+      });
+      if (best !== null) { star.setAttribute('tabindex', -1); const g = active.pts[best].g; g.setAttribute('tabindex', 0); g.focus(); }
+    } else if (e.key === 'Enter') { location.href = `problem.html?id=${star.dataset.id}`; }
+    else if (e.key === ' ') { e.preventDefault(); NS.progress.set(star.dataset.id, status(star.dataset.id) === 'new' ? 'solved' : null); }
+    else if (e.key.toLowerCase() === 'r') NS.progress.set(star.dataset.id, 'due');
+  });
+  addEventListener('keydown', e => {
+    if (e.target.matches('input, textarea')) return;
+    if (e.key === 'Escape') { if (inspected && document.activeElement?.closest('.card')) uninspect(); else zoomOut(); }
+    if (e.key.toLowerCase() === 'l' && !e.metaKey && !e.ctrlKey) { const cat = document.getElementById('catalogue'); cat.scrollIntoView({ behavior: NS.reducedMotion() ? 'auto' : 'smooth' }); cat.focus({ preventScroll: true }); }
+  });
+  document.getElementById('reset').onclick = () => NS.progress.reset(problems);
+  document.getElementById('clear').onclick = () => NS.progress.clear();
+
+  setVB([0, 0, W, H]);
+  paint();
+  const fromHash = byPattern[location.hash.slice(1)];
+  if (fromHash) requestAnimationFrame(() => zoomTo(fromHash));
+})();
+</script>
+</body>
+</html>

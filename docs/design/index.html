@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-cat="dsa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docs/design · design-language prototypes</title>
+<link rel="stylesheet" href="nightshift.css">
+<style>
+  main { max-width: 1120px; margin: 0 auto; padding: var(--s-8) var(--s-6) var(--s-9); }
+  h1 { font: 400 clamp(56px, 8vw, 104px)/.9 var(--font-display); margin: var(--s-3) 0 var(--s-5); }
+  h1 em { color: var(--accent); }
+  .lead { font: 400 21px/1.5 var(--font-text); color: var(--text-2); max-width: 36em; margin: 0 0 var(--s-8); }
+  h2 { font: italic 400 36px/1 var(--font-display); margin: var(--s-8) 0 var(--s-4); }
+  ul.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s-4); }
+  .cards a { display: block; height: 100%; text-decoration: none; border: 1px solid var(--hairline); border-radius: var(--r-3); padding: var(--s-5); background: var(--surface); transition: border-color var(--t-quick) var(--ease-out); }
+  .cards a:hover, .cards a:focus-visible { border-color: var(--accent); }
+  .cards h3 { font: 400 30px/1.05 var(--font-display); margin: var(--s-2) 0; }
+  .cards p { font: 400 16px/1.5 var(--font-text); color: var(--text-2); margin: 0; }
+  .rec { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="masthead" data-page=""></header>
+<script src="nightshift.js"></script>
+<main>
+  <p class="kicker">Issue #7 · design-language research · epic #15</p>
+  <h1>Three directions, <em>one</em> to build.</h1>
+  <p class="lead">Standalone HTML, no build step. The prototypes read real titles, tags, difficulty and the Blind 75 list from <code>data/dsa.json</code>, generated from <code>src/content</code> by <code>extract-data.mjs</code>. Progress is demo data in localStorage, shared across all three prototypes.</p>
+
+  <h2>Token sheets</h2>
+  <ul class="cards">
+    <li><a href="tokens-night-shift.html"><span class="kicker rec">A · recommended</span><h3>Night Shift</h3><p>Dark-first ink, one phosphor per category, serif headings with mono data, faint grain, native View Transitions.</p></a></li>
+    <li><a href="tokens-transit.html"><span class="kicker">B</span><h3>Transit</h3><p>Light-first wayfinding: heavy rules, one grotesk, category colours as line colours, mechanical motion.</p></a></li>
+    <li><a href="tokens-riso.html"><span class="kicker">C</span><h3>Riso</h3><p>Two-ink zine: fluorescent overprint on newsprint, halftone, chunky condensed type, springy stickers.</p></a></li>
+  </ul>
+
+  <h2>Prototypes, in Night Shift</h2>
+  <ul class="cards">
+    <li><a href="constellation.html"><span class="kicker">Home · #11</span><h3>Pattern Constellation</h3><p>201 problems as stars in 20 pattern constellations. Solved stars glow, review-due stars flicker, Enter zooms into a pattern, and there is a full list view.</p></a></li>
+    <li><a href="problem.html"><span class="kicker">Problem page · #10, #14</span><h3>Minimum Window Substring</h3><p>Statement, code and notes panes, focus mode (F), a four-rung hint ladder (H), and complexity drawn as a growth chart.</p></a></li>
+    <li><a href="metro.html"><span class="kicker">Problem set</span><h3>Blind 75 metro map</h3><p>Ten topic lines running to Interview Day. Stations and track light up as you solve, with a timetable view for lists.</p></a></li>
+  </ul>
+</main>
+</body>
+</html>

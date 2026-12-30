@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en" data-cat="dsa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum Window Substring · Night Shift prototype</title>
+<link rel="stylesheet" href="nightshift.css">
+<style>
+  .problem { display: grid; grid-template-rows: auto 1fr; height: calc(100vh - 52px); min-height: 640px; }
+  .phead { display: grid; grid-template-columns: 1fr auto; gap: var(--s-3) var(--s-6); align-items: end; padding: var(--s-5) var(--s-6) var(--s-4); view-transition-name: phead; }
+  .crumbs { font-size: var(--fs-xs); color: var(--text-2); display: flex; gap: var(--s-2); }
+  .crumbs a { text-decoration: none; } .crumbs a:hover { color: var(--accent); }
+  h1.title { font: 400 clamp(40px, 4.6vw, 68px)/1 var(--font-display); margin: var(--s-2) 0 var(--s-3); letter-spacing: -.015em; view-transition-name: problem-title; width: fit-content; }
+  .meta { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; font-size: var(--fs-xs); color: var(--text-2); }
+  .meta .sep { color: var(--hairline-strong); }
+  .meta a.chip { text-decoration: none; } .meta a.chip:hover { border-color: var(--accent); color: var(--text); }
+  .tools { display: flex; gap: var(--s-2); align-items: center; }
+  .clock { font: 500 var(--fs-lg)/1 var(--font-mono); font-variant-numeric: tabular-nums; padding: 0 var(--s-3); color: var(--text-2); }
+  .clock.running { color: var(--text); }
+  .btn.solved { background: transparent; color: var(--accent); border-color: var(--accent); box-shadow: var(--glow); }
+
+  .panes { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(420px, 1.2fr) minmax(300px, 360px); min-height: 0; border-top: 1px solid var(--hairline); }
+  .pane { min-height: 0; overflow: auto; border-right: 1px solid var(--hairline); scrollbar-width: thin; scrollbar-color: var(--hairline-strong) transparent; }
+  .pane:last-child { border-right: 0; }
+  .pane-h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--s-3); height: 40px; padding: 0 var(--s-5); background: var(--bg); border-bottom: 1px solid var(--hairline); }
+  .pane-h .num { color: var(--accent); }
+  .statement { view-transition-name: statement; }
+  .statement .body { padding: var(--s-5) var(--s-5) var(--s-7); }
+  .statement .prose p { margin: 0 0 var(--s-4); max-width: 38em; }
+  .prose code, .ex code, .rung code { font: 500 .84em var(--font-mono); background: var(--raised); border: 1px solid var(--hairline); border-radius: var(--r-1); padding: 1px 4px; }
+  .ex { border: 1px solid var(--hairline); border-radius: var(--r-3); margin: 0 0 var(--s-3); overflow: hidden; }
+  .ex header { display: flex; justify-content: space-between; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--hairline); background: var(--surface); }
+  .ex dl { display: grid; grid-template-columns: 64px 1fr; margin: 0; font-size: var(--fs-xs); }
+  .ex dt { padding: var(--s-2) var(--s-3); color: var(--text-2); border-bottom: 1px solid var(--hairline); }
+  .ex dd { margin: 0; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--hairline); white-space: pre-wrap; word-break: break-word; }
+  .ex dd.out { color: var(--accent); }
+  .ex p { margin: 0; padding: var(--s-3); font: 400 15px/1.5 var(--font-text); color: var(--text-2); white-space: pre-line; }
+  .placeholder { border: 1px dashed var(--hairline-strong); border-radius: var(--r-3); padding: var(--s-5); color: var(--text-2); font-size: var(--fs-sm); }
+
+  /* code pane */
+  .code { display: grid; grid-template-rows: 40px 1fr 28px; background: var(--surface); view-transition-name: code; overflow: hidden; }
+  [data-theme='light'] .code { background: var(--raised); }
+  .tabs { display: flex; align-items: stretch; border-bottom: 1px solid var(--hairline); background: var(--bg); font-size: var(--fs-xs); }
+  .tabs [role='tab'] { all: unset; cursor: pointer; padding: 0 var(--s-4); display: flex; gap: 8px; align-items: center; color: var(--text-2); border-right: 1px solid var(--hairline); border-top: 2px solid transparent; }
+  .tabs [role='tab'][aria-selected='true'] { color: var(--text); background: var(--surface); border-top-color: var(--accent); }
+  [data-theme='light'] .tabs [role='tab'][aria-selected='true'] { background: var(--raised); }
+  .tabs [role='tab']:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tabs [role='tab'][aria-disabled='true'] { cursor: not-allowed; }
+  .tabs .grow { flex: 1; border-right: 0; }
+  .tabs select { font: inherit; color: var(--text-2); background: transparent; border: 0; padding: 0 var(--s-4); cursor: pointer; }
+  .tabs select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .editor { position: relative; display: grid; grid-template-columns: 48px 1fr; min-height: 0; overflow: hidden; }
+  .gutter { margin: 0; padding: var(--s-4) var(--s-2) var(--s-4) 0; text-align: right; color: var(--text-3); font: 400 13px/1.65 var(--font-mono); user-select: none; overflow: hidden; border-right: 1px solid var(--hairline); }
+  .editor textarea, .editor pre.src { margin: 0; padding: var(--s-4); font: 400 13px/1.65 var(--font-mono); tab-size: 4; color: var(--text); background: transparent; border: 0; resize: none; outline: none; overflow: auto; white-space: pre; min-height: 0; }
+  .editor textarea::placeholder { color: var(--text-3); }
+  .editor textarea:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
+  .editor pre.src[hidden], .editor textarea[hidden] { display: none; }
+  .kw { color: var(--accent); } .str { color: var(--sd); } .num { color: var(--ood); } .com { color: var(--text-3); font-style: italic; } .fn { color: var(--dp); }
+  .statusbar { display: flex; gap: var(--s-4); align-items: center; padding: 0 var(--s-4); font-size: var(--fs-2xs); color: var(--text-2); border-top: 1px solid var(--hairline); background: var(--bg); white-space: nowrap; overflow: hidden; }
+  .statusbar .grow { flex: 1; }
+  .statusbar .dot { color: var(--accent); }
+
+  /* notes pane: ladder, cost, notes */
+  .notes { view-transition-name: notes; }
+  .notes section { padding: var(--s-4) var(--s-5) var(--s-5); border-bottom: 1px solid var(--hairline); }
+  .ladder { list-style: none; margin: var(--s-3) 0 0; padding: 0; position: relative; }
+  .ladder::before { content: ''; position: absolute; left: 9px; top: 10px; bottom: 10px; width: 2px; background: var(--hairline-strong); }
+  .rung { position: relative; padding: 0 0 var(--s-4) 32px; }
+  .rung::before { content: attr(data-n); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+    font: 700 10px/1 var(--font-mono); background: var(--bg); border: 2px solid var(--hairline-strong); color: var(--text-2); }
+  .rung.open::before { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: var(--glow); }
+  .rung.next::before { border-color: var(--accent); color: var(--accent); }
+  .rung h3 { margin: 0; font: 400 21px/1.1 var(--font-display); display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); }
+  .rung h3 small { font: 500 var(--fs-2xs) var(--font-mono); color: var(--text-2); letter-spacing: .08em; text-transform: uppercase; }
+  .rung .teaser { margin: 2px 0 var(--s-2); font-size: var(--fs-2xs); color: var(--text-2); }
+  .rung .content { font: 400 15.5px/1.55 var(--font-text); margin-top: var(--s-2); animation: develop var(--t-slow) var(--ease-phosphor); }
+  .rung .content p { margin: 0 0 var(--s-2); }
+  .rung pre { font: 400 11.5px/1.6 var(--font-mono); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-2); padding: var(--s-3); overflow: auto; margin: 0; }
+  @keyframes develop { from { opacity: 0; filter: blur(4px); } }
+  .ladder-foot { font-size: var(--fs-2xs); color: var(--text-2); margin: 0; }
+
+  .cost svg { width: 100%; height: auto; display: block; margin: var(--s-3) 0 var(--s-2); overflow: visible; }
+  .cost .ax { stroke: var(--hairline-strong); }
+  .cost .ghost { fill: none; stroke: var(--text-3); stroke-opacity: .45; stroke-width: 1; }
+  .cost .ghost-l { fill: var(--text-3); font: 500 9px var(--font-mono); }
+  .cost .t { fill: none; stroke: var(--accent); stroke-width: 2.5; filter: drop-shadow(0 0 4px color-mix(in oklab, var(--accent) 60%, transparent)); }
+  .cost .s { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .cost .lt { fill: var(--accent); font: 700 10px var(--font-mono); } .cost .ls { fill: var(--text); font: 500 10px var(--font-mono); }
+  .cost .budget { fill: color-mix(in oklab, var(--danger) 12%, transparent); }
+  .cost .budget-l { fill: var(--danger); font: 500 9px var(--font-mono); letter-spacing: .06em; }
+  .cost .cursor { stroke: var(--text-2); stroke-dasharray: 2 2; }
+  .cost .axl { fill: var(--text-2); font: 500 9px var(--font-mono); }
+  .cost .row { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-xs); }
+  .cost input[type='range'] { width: 100%; accent-color: var(--accent); margin: var(--s-2) 0; }
+  .verdict { font-size: var(--fs-xs); margin: var(--s-2) 0 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-2); background: var(--surface); border: 1px solid var(--hairline); }
+  .verdict b.ok { color: var(--accent); } .verdict b.no { color: var(--danger); }
+  .notes textarea { width: 100%; min-height: 150px; resize: vertical; margin-top: var(--s-3); padding: var(--s-3); font: 400 15px/1.55 var(--font-text); color: var(--text); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-2); }
+  .notes textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .saved { font-size: var(--fs-2xs); color: var(--text-2); }
+
+  /* focus mode: chrome falls away, statement and code take the room, hints shrink to a rail */
+  body.focus .masthead { display: none; }
+  body.focus .problem { height: 100vh; }
+  body.focus .phead { padding: var(--s-3) var(--s-6); grid-template-columns: 1fr auto; }
+  body.focus .phead .crumbs, body.focus .phead .meta { display: none; }
+  body.focus h1.title { font-size: var(--fs-xl); margin: 0; }
+  body.focus .clock { font-size: var(--fs-2xl); color: var(--accent); }
+  body.focus .panes { grid-template-columns: minmax(340px, .9fr) 1.6fr 56px; }
+  body.focus .notes > section, body.focus .notes .pane-h span:last-child { display: none; }
+  body.focus .notes .rail { display: flex; }
+  .rail { display: none; flex-direction: column; align-items: center; gap: var(--s-3); padding: var(--s-4) 0; }
+  .rail button { all: unset; cursor: pointer; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 10px var(--font-mono); border: 2px solid var(--hairline-strong); color: var(--text-2); }
+  .rail button.open { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .rail button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  body.focus { --grain: .12; }
+  body.focus::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 90; box-shadow: inset 0 0 160px 40px color-mix(in oklab, var(--bg) 85%, transparent); }
+
+  @media (max-width: 1100px) {
+    .problem { height: auto; }
+    .phead { grid-template-columns: 1fr; }
+    .panes { grid-template-columns: 1fr; }
+    .pane { overflow: visible; border-right: 0; border-bottom: 1px solid var(--hairline); }
+    .code { height: 70vh; }
+    body.focus .panes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#statement">Skip to the problem statement</a>
+<header class="masthead" data-page="problem"></header>
+<script src="nightshift.js"></script>
+
+<main class="problem">
+  <header class="phead">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="constellation.html">The sky</a><span aria-hidden="true">/</span><a id="crumb-pattern" href="constellation.html">…</a><span aria-hidden="true">/</span><span id="crumb-lc"></span></nav>
+      <h1 class="title" id="title">Loading…</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="tools">
+      <span class="clock" id="clock" role="timer" aria-label="Time on this problem">00:00</span>
+      <button class="btn" id="clock-btn">Start clock</button>
+      <button class="btn" id="focus-btn" aria-pressed="false">Focus <kbd>F</kbd></button>
+      <button class="btn" id="solve-btn" aria-pressed="false">Mark solved</button>
+    </div>
+  </header>
+
+  <div class="panes">
+    <section class="pane statement" id="statement" tabindex="-1" aria-labelledby="st-h">
+      <div class="pane-h kicker"><span class="num">01</span><span id="st-h">Statement</span></div>
+      <div class="body" id="st-body"></div>
+    </section>
+
+    <section class="pane code" aria-labelledby="code-h">
+      <div class="tabs" role="tablist" aria-label="Code" id="code-h">
+        <button role="tab" id="tab-scratch" aria-selected="true" aria-controls="scratch" tabindex="0"><span aria-hidden="true">✎</span><span id="scratch-name">scratch.py</span></button>
+        <button role="tab" id="tab-sol" aria-selected="false" aria-controls="solution" aria-disabled="true" tabindex="-1"><span aria-hidden="true" id="lock">🔒</span><span id="sol-name">solution.py</span></button>
+        <span class="grow"></span>
+        <label class="sr-only" for="lang">Language</label>
+        <select id="lang"></select>
+      </div>
+      <div class="editor">
+        <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+        <textarea id="scratch" role="tabpanel" aria-labelledby="tab-scratch" spellcheck="false" placeholder="# Write your attempt here. Tab indents, it's saved as you type."></textarea>
+        <pre class="src" id="solution" role="tabpanel" aria-labelledby="tab-sol" tabindex="0" hidden></pre>
+      </div>
+      <div class="statusbar"><span id="pos">Ln 1, Col 1</span><span id="lang-l">Python</span><span>spaces: 4</span><span class="grow"></span><span title="Phase 2 adds an in-browser runner" id="run">▸ Run examples · Phase 2</span><span class="dot" id="saved-dot">● saved</span></div>
+    </section>
+
+    <aside class="pane notes" aria-label="Hints, cost and notes">
+      <div class="pane-h kicker"><span class="num">03</span><span>Notes</span></div>
+      <div class="rail" id="rail" aria-label="Hint ladder"></div>
+      <section aria-labelledby="ladder-h">
+        <h2 class="kicker" id="ladder-h" style="margin:0">Hint ladder · climb only as far as you need</h2>
+        <ol class="ladder" id="ladder"></ol>
+        <p class="ladder-foot" id="ladder-foot"></p>
+      </section>
+      <section class="cost" aria-labelledby="cost-h">
+        <h2 class="kicker" id="cost-h" style="margin:0">Cost · how it grows</h2>
+        <div id="cost"></div>
+      </section>
+      <section aria-labelledby="notes-h">
+        <h2 class="kicker" id="notes-h" style="margin:0;display:flex;justify-content:space-between"><span>Your notes · notes.md</span><span class="saved" id="notes-saved"></span></h2>
+        <label class="sr-only" for="notes">Your notes for this problem</label>
+        <textarea id="notes" placeholder="Key insight in one line. Where you got stuck. What to try next time."></textarea>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script>
+// Hand-written for the prototype; #14 moves these into each problem's frontmatter. Rung 2 is the repo's own "How to Solve".
+const HINTS = {
+  'minimum-window-substring': {
+    nudge: 'You need every character of <code>t</code> inside one contiguous stretch of <code>s</code>. What if you grew a window until it qualified, and then squeezed it from the left for as long as it still did?',
+    pseudo: `need   = counts of t;  missing = len(distinct t)
+left   = 0;  best = (∞, 0, 0)
+for right, c in s:
+    window[c] += 1
+    if window[c] == need[c]:  missing -= 1
+    while missing == 0:              # window covers t
+        best = min(best, (right-left+1, left))
+        window[s[left]] -= 1
+        if window[s[left]] < need[s[left]]: missing += 1
+        left += 1
+return s[best] or ""`,
+  },
+};
+
+(async () => {
+  const data = await NS.data;
+  const id = new URLSearchParams(location.search).get('id') || data.featured.id;
+  const p = data.problems.find(x => x.id === id) || data.problems.find(x => x.id === data.featured.id);
+  const full = p.id === data.featured.id ? data.featured : null;
+  const pattern = data.patterns.find(x => x.id === p.pattern);
+  const prog = NS.progress.load(data.problems);
+  const $ = s => document.querySelector(s);
+  const md = s => NS.esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const paras = s => s.split(/\n\s*\n/).map(x => `<p>${md(x.replace(/\s*\n\s*/g, ' ').trim())}</p>`).join('');
+
+  document.title = `${p.title} · Night Shift prototype`;
+  $('#title').textContent = p.title;
+  $('#crumb-pattern').textContent = pattern.name;
+  $('#crumb-pattern').href = `constellation.html#${pattern.id}`;
+  $('#crumb-lc').textContent = p.leetid ? `LC ${p.leetid}` : p.id;
+  const inBlind = data.sets['blind-75'].includes(p.id);
+  $('#meta').innerHTML = `${NS.mag(p.difficulty)}<span class="sep">|</span>${p.tags.map(t => `<span class="chip">${t}</span>`).join(' ')}
+    ${inBlind ? '<span class="sep">|</span><a class="chip" href="metro.html">Blind 75 line</a>' : ''}
+    ${p.companies.length ? `<span class="sep">|</span><span>asked at ${p.companies.join(', ')}</span>` : ''}`;
+
+  // Statement and examples.
+  $('#st-body').innerHTML = full
+    ? `<div class="prose">${paras(full.statement)}</div>` + full.examples.map((ex, i) => `
+      <article class="ex" aria-label="Example ${i + 1}"><header class="kicker"><span>Example ${i + 1}</span></header>
+        <dl><dt>input</dt><dd>${NS.esc(ex.input)}</dd><dt>output</dt><dd class="out">${NS.esc(ex.output)}</dd></dl>
+        ${ex.explanation ? `<p>${NS.esc(ex.explanation)}</p>` : ''}</article>`).join('')
+    : `<div class="placeholder"><p style="margin-top:0">This prototype carries the full statement, code and hints for one problem. The header, tags and cost chart above come from the real data for <strong>${NS.esc(p.title)}</strong>.</p>
+       <p style="margin-bottom:0"><a class="btn primary" href="problem.html">Open Minimum Window Substring</a></p></div>`;
+
+  // Solve state is shared with the sky and the metro map.
+  const solveBtn = $('#solve-btn');
+  const paintSolved = () => { const st = prog[p.id]; solveBtn.textContent = st === 'due' ? '✧ Review due' : st ? '● Solved' : 'Mark solved'; solveBtn.classList.toggle('solved', !!st); solveBtn.setAttribute('aria-pressed', !!st); };
+  solveBtn.onclick = () => NS.progress.set(p.id, prog[p.id] ? null : 'solved');
+  addEventListener('progress', paintSolved); paintSolved();
+
+  // Clock.
+  let t0 = null, acc = 0, tick;
+  const clock = $('#clock'), clockBtn = $('#clock-btn');
+  const fmt = ms => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  const run = on => {
+    if (on && !t0) { t0 = Date.now(); tick = setInterval(() => (clock.textContent = fmt(acc + Date.now() - t0)), 250); }
+    if (!on && t0) { acc += Date.now() - t0; t0 = null; clearInterval(tick); }
+    clock.classList.toggle('running', !!t0); clockBtn.textContent = t0 ? 'Pause' : acc ? 'Resume' : 'Start clock';
+  };
+  clockBtn.onclick = () => run(!t0);
+
+  // Code: scratch editor plus the solution, which unlocks at the top of the hint ladder.
+  const code = full?.code || {};
+  const langs = Object.keys(code).length ? Object.keys(code) : ['py'];
+  const ext = { py: 'Python', java: 'Java', cpp: 'C++', c: 'C', kt: 'Kotlin' };
+  $('#lang').innerHTML = langs.map(l => `<option value="${l}">${ext[l]}</option>`).join('');
+  const scratch = $('#scratch'), sol = $('#solution'), gutter = $('#gutter');
+  const KW = /\b(class|def|return|if|else|elif|while|for|in|and|or|not|is|None|True|False|self|public|private|static|int|char|string|String|void|new|const|auto|vector|unordered_map|Map|HashMap|fun|val|var|struct|include|using|namespace|std|null|lambda|import|from|break|continue|bool|boolean|long|let)\b/;
+  const highlight = src => NS.esc(src).replace(/(#include[^\n]*|#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(&quot;.*?&quot;|&#39;.*?&#39;)|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()|\b(\w+)\b/g,
+    (m, com, str, num, fn, word) => com ? `<span class="com">${com}</span>` : str ? `<span class="str">${str}</span>` : num ? `<span class="num">${num}</span>` : fn ? (KW.test(fn) ? `<span class="kw">${fn}</span>` : `<span class="fn">${fn}</span>`) : KW.test(word) && word.match(KW)[0] === word ? `<span class="kw">${word}</span>` : word);
+  const lines = n => Array.from({ length: Math.max(n, 1) }, (_, i) => i + 1).join('\n');
+  const key = `ci.proto.scratch.${p.id}`;
+  const stub = { py: 'class Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        ', java: 'class Solution {\n    public String minWindow(String s, String t) {\n        \n    }\n}', cpp: 'class Solution {\npublic:\n    string minWindow(string s, string t) {\n        \n    }\n};', c: 'char* minWindow(char* s, char* t) {\n    \n}', kt: 'class Solution {\n    fun minWindow(s: String, t: String): String {\n        \n    }\n}' };
+  let lang = langs[0], unlocked = false, tab = 'scratch';
+  const loadLang = () => {
+    scratch.value = localStorage.getItem(`${key}.${lang}`) ?? (full ? stub[lang] || '' : '');
+    sol.innerHTML = code[lang] ? highlight(code[lang].src.trimEnd()) : '';
+    $('#scratch-name').textContent = `scratch.${lang}`; $('#sol-name').textContent = `solution.${lang}`; $('#lang-l').textContent = ext[lang];
+    paintGutter();
+  };
+  const paintGutter = () => { gutter.textContent = lines((tab === 'scratch' ? scratch.value : code[lang]?.src.trimEnd() || '').split('\n').length); gutter.scrollTop = (tab === 'scratch' ? scratch : sol).scrollTop; };
+  scratch.addEventListener('input', () => { localStorage.setItem(`${key}.${lang}`, scratch.value); paintGutter(); run(true); });
+  scratch.addEventListener('scroll', paintGutter); sol.addEventListener('scroll', paintGutter);
+  const pos = () => { const b = scratch.value.slice(0, scratch.selectionStart).split('\n'); $('#pos').textContent = `Ln ${b.length}, Col ${b.at(-1).length + 1}`; };
+  scratch.addEventListener('keyup', pos); scratch.addEventListener('click', pos);
+  scratch.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !e.shiftKey && !e.metaKey) { e.preventDefault(); scratch.setRangeText('    ', scratch.selectionStart, scratch.selectionEnd, 'end'); scratch.dispatchEvent(new Event('input')); }
+    if (e.key === 'Escape') scratch.blur(); // so keyboard users are never trapped by Tab capture
+  });
+  $('#lang').onchange = e => { lang = e.target.value; loadLang(); };
+  const tabs = [$('#tab-scratch'), $('#tab-sol')];
+  const select = which => {
+    if (which === 'solution' && !unlocked) return;
+    tab = which;
+    tabs.forEach(t => { const on = t.getAttribute('aria-controls') === which; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    scratch.hidden = which !== 'scratch'; sol.hidden = which !== 'solution';
+    paintGutter();
+  };
+  tabs.forEach(t => t.addEventListener('click', () => select(t.getAttribute('aria-controls'))));
+  $('#code-h').addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || !unlocked) return;
+    const next = tab === 'scratch' ? 'solution' : 'scratch'; select(next); tabs[next === 'scratch' ? 0 : 1].focus();
+  });
+  loadLang();
+  $('#run').textContent = `▸ Run ${full ? full.examples.length : 0} examples · Phase 2`;
+
+  // Hint ladder: nudge → approach → pseudocode → code. Each rung opens only after the one below it.
+  const h = HINTS[p.id] || {};
+  const rungs = [
+    ['Nudge', 'a question that points the way', h.nudge && `<p>${h.nudge}</p>`],
+    ['Approach', 'the shape of the solution', full?.explanation && paras(full.explanation)],
+    ['Pseudocode', 'the steps, without syntax', h.pseudo && `<pre>${NS.esc(h.pseudo)}</pre>`],
+    ['Code', 'unlocks solution.' + lang + ' in the editor', full && Object.keys(code).length && '<p>The full solution is open in the code pane. Read it, close it, then write it again from memory.</p>'],
+  ];
+  const usedKey = `ci.proto.hints.${p.id}`;
+  let used = +(localStorage.getItem(usedKey) || 0);
+  const ladder = $('#ladder'), rail = $('#rail');
+  function paintLadder() {
+    ladder.innerHTML = rungs.map(([name, teaser, html], i) => {
+      const open = i < used, next = i === used;
+      return `<li class="rung ${open ? 'open' : ''} ${next ? 'next' : ''}" data-n="${i + 1}">
+        <h3>${name}<small>${open ? 'revealed' : next ? '' : 'locked'}</small></h3>
+        <p class="teaser">${teaser}</p>
+        ${open ? `<div class="content" id="rung-${i}">${html || '<p class="muted">Not written yet for this problem. Issue #14 backfills hints.</p>'}</div>`
+          : next ? `<button class="btn" data-reveal ${html ? '' : 'aria-disabled="true"'} aria-describedby="ladder-foot">Reveal ${name.toLowerCase()} <kbd>H</kbd></button>` : ''}
+      </li>`;
+    }).join('');
+    rail.innerHTML = rungs.map(([name], i) => `<button class="${i < used ? 'open' : ''}" title="${name}" aria-label="${name} hint, ${i < used ? 'revealed' : 'locked'}" data-reveal>${i + 1}</button>`).join('');
+    $('#ladder-foot').textContent = used ? `${used} of 4 rungs climbed. Each rung shortens the gap before this problem comes back for review.` : 'No hints used. Solve it clean and the star stays at full brightness for longer.';
+    unlocked = used >= 4 && Object.keys(code).length > 0;
+    $('#tab-sol').setAttribute('aria-disabled', !unlocked); $('#lock').textContent = unlocked ? '◆' : '🔒';
+  }
+  function reveal() {
+    if (used >= 4 || !rungs[used][2]) return;
+    used++; localStorage.setItem(usedKey, used); paintLadder();
+    if (used === 4) select('solution');
+    const r = document.getElementById(`rung-${used - 1}`); r?.setAttribute('tabindex', '-1'); if (!document.body.classList.contains('focus')) r?.focus({ preventScroll: false });
+  }
+  ladder.addEventListener('click', e => e.target.closest('[data-reveal]') && reveal());
+  rail.addEventListener('click', e => e.target.closest('[data-reveal]') && reveal());
+  paintLadder();
+
+  // Cost: log-log growth chart. This problem's time curve glows, space is dashed, the 1-second budget is shaded.
+  // ponytail: regex maps the frontmatter string to a growth class; multi-variable terms collapse to their dominant shape.
+  const classOf = s => {
+    const x = (s || '').toLowerCase().replace(/\s/g, '').replace(/^o\(|\)$/g, '');
+    if (!x) return null;
+    if (/(\d|n|m|k)\^(n|m|k|mn)|n!/.test(x)) return 'exp';
+    if (/\^3|n\^2m|m\^2n|mn\^2/.test(x)) return 'cubic';
+    if (/\^2|nm|mn|n\*|\*n|nk|ns|kn/.test(x)) return 'quad';
+    if (/log/.test(x)) return /[nmk]log|log.*[+*][nmk]|^n\w*log/.test(x) ? 'nlogn' : 'log';
+    if (/[a-z]/.test(x)) return 'lin';
+    return 'const';
+  };
+  const curves = { const: ['1', () => 1], log: ['log n', n => Math.log2(n)], lin: ['n', n => n], nlogn: ['n log n', n => n * Math.log2(n)], quad: ['n²', n => n * n], cubic: ['n³', n => n ** 3], exp: ['2ⁿ', n => 2 ** n] };
+  const tc = classOf(p.tc), sc = classOf(p.sc);
+  const Wc = 300, Hc = 170, L = 26, B = 18, R = 44, maxE = 7, maxY = 16;
+  const X = n => L + (Math.log10(n) / maxE) * (Wc - L - R), Y = v => Hc - B - (Math.min(Math.log10(Math.max(v, 1)), maxY) / maxY) * (Hc - B - 6);
+  const path = (f, end) => {
+    let d = '', x, y;
+    for (let e = 0; e <= maxE + 1e-9; e += .05) { const n = 10 ** e, v = f(n); x = X(n); y = Y(v); d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); if (Math.log10(v) > maxY) break; }
+    return end ? [d, x, y] : d;
+  };
+  const costEl = $('#cost');
+  costEl.innerHTML = `
+    <div class="row"><span>time <b style="color:var(--accent)">${NS.esc(p.tc || '—')}</b></span><span>space <b>${NS.esc(p.sc || '—')}</b></span></div>
+    <svg viewBox="0 0 ${Wc} ${Hc}" role="img" aria-label="Growth chart: time ${NS.esc(p.tc)} is ${tc ? curves[tc][0] : 'unknown'}, space ${NS.esc(p.sc)} is ${sc ? curves[sc][0] : 'unknown'}, on log scales.">
+      <rect class="budget" x="${L}" y="6" width="${Wc - L - R}" height="${Y(1e8) - 6}"/>
+      <text class="budget-l" x="${L + 5}" y="17">OVER 1 s · &gt;10⁸ OPS</text>
+      <line class="ax" x1="${L}" y1="${Hc - B}" x2="${Wc - R}" y2="${Hc - B}"/><line class="ax" x1="${L}" y1="6" x2="${L}" y2="${Hc - B}"/>
+      ${[0, 2, 4, 6].map(e => `<text class="axl" x="${X(10 ** e)}" y="${Hc - 5}" text-anchor="middle">10${'⁰¹²³⁴⁵⁶⁷'[e]}</text>`).join('')}
+      <text class="axl" x="${L - 4}" y="${Y(1e8) + 3}" text-anchor="end">10⁸</text><text class="axl" x="${L - 4}" y="${Y(1e4) + 3}" text-anchor="end">10⁴</text>
+      ${Object.entries(curves).map(([k, [lab, f]]) => `<path class="ghost" d="${path(f)}"/>`).join('')}
+      ${Object.entries(curves).map(([k, [lab, f]]) => { const [, x, y] = path(f, true); return `<text class="ghost-l" x="${x + 3}" y="${y + 3}" ${k === tc ? 'style="fill:var(--accent)"' : ''}>${lab}</text>`; }).join('')}
+      ${sc ? `<path class="s" d="${path(curves[sc][1])}"/>` : ''}
+      ${tc ? `<path class="t" d="${path(curves[tc][1])}"/>` : ''}
+      <line class="cursor" id="cur" y1="6" y2="${Hc - B}"/>
+      <text class="lt" id="lt" text-anchor="start"></text>
+    </svg>
+    <label class="row" for="n"><span>input size <b id="n-l"></b></span><span class="muted">drag</span></label>
+    <input type="range" id="n" min="1" max="${maxE}" step=".1" value="5">
+    <p class="verdict" id="verdict" aria-live="polite"></p>`;
+  const nIn = $('#n');
+  const sup = e => String(e).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c] ?? c).join('');
+  const sci = v => v < 1e4 ? Math.round(v).toLocaleString('en') : `${(v / 10 ** Math.floor(Math.log10(v))).toFixed(1)}×10${sup(Math.floor(Math.log10(v)))}`;
+  const upd = () => {
+    const n = Math.round(10 ** +nIn.value), x = X(n);
+    $('#cur').setAttribute('x1', x); $('#cur').setAttribute('x2', x);
+    $('#n-l').textContent = `n = ${sci(n)}`;
+    if (!tc) return ($('#verdict').textContent = 'No time complexity in this problem\'s frontmatter yet.');
+    const ops = curves[tc][1](n), ok = ops < 1e8;
+    const lt = $('#lt'); lt.textContent = sci(ops) + ' ops'; lt.setAttribute('x', Math.min(x + 5, Wc - R - 62)); lt.setAttribute('y', Math.max(Y(ops) - 6, 28));
+    $('#verdict').innerHTML = `${curves[tc][0]} at n = ${sci(n)} is about <b>${sci(ops)}</b> steps: <b class="${ok ? 'ok' : 'no'}">${ok ? '✓ fits in a second' : '✗ too slow for a 1 s limit'}</b>`;
+  };
+  nIn.addEventListener('input', upd); upd();
+
+  // Notes, saved locally.
+  const notes = $('#notes'), nKey = `ci.proto.notes.${p.id}`;
+  notes.value = localStorage.getItem(nKey) || '';
+  notes.addEventListener('input', () => { localStorage.setItem(nKey, notes.value); $('#notes-saved').textContent = 'saved locally'; });
+
+  // Focus mode, animated with a same-document view transition.
+  const focusBtn = $('#focus-btn');
+  const toggleFocus = on => {
+    const go = () => { document.body.classList.toggle('focus', on); focusBtn.setAttribute('aria-pressed', on); if (on) run(true); };
+    document.startViewTransition && !NS.reducedMotion() ? document.startViewTransition(go) : go();
+  };
+  focusBtn.onclick = () => toggleFocus(!document.body.classList.contains('focus'));
+  addEventListener('keydown', e => {
+    if (e.target.matches('textarea, input, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') toggleFocus(!document.body.classList.contains('focus'));
+    if (e.key === 'h' || e.key === 'H') reveal();
+    if (e.key === 'Escape' && document.body.classList.contains('focus')) toggleFocus(false);
+  });
+})();
+</script>
+</body>
+</html>

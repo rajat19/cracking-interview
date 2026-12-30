@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en" data-cat="dsa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind 75 · Metro map · Night Shift prototype</title>
+<link rel="stylesheet" href="nightshift.css">
+<style>
+  .map { position: relative; height: calc(100vh - 52px); min-height: 640px; overflow: hidden; }
+  #metro { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lede { text-align: center; color: var(--text); }
+  .lede h1 { font-size: 76px; line-height: .92; margin: var(--s-2) 0 var(--s-3); }
+  .lede h1 em { font-style: italic; color: var(--accent); }
+  .lede p { margin: 0; color: var(--text-2); font-size: 17px; }
+  .legend-box { padding: var(--s-3); color: var(--text); background: color-mix(in oklab, var(--surface) 92%, transparent); border: 1px solid var(--hairline); border-radius: var(--r-3); }
+  .lines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s-4); }
+  .legend-box .keys { margin: var(--s-2) 0 0; padding-top: var(--s-2); border-top: 1px solid var(--hairline); display: flex; gap: var(--s-3); justify-content: center; font-size: var(--fs-2xs); color: var(--text-2); }
+  .lines li button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: var(--s-2); padding: 5px 6px; border-radius: var(--r-2); font-size: var(--fs-xs); }
+  .lines li button:hover, .lines li button:focus-visible { background: var(--raised); outline: none; box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+  .lines li button[aria-pressed='true'] { background: var(--raised); box-shadow: inset 0 0 0 1px var(--c); }
+  .lines .sw { height: 6px; border-radius: 3px; background: var(--c); }
+  .lines .n { color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .lines .done .n { color: var(--c); }
+
+  .track { fill: none; stroke: var(--c); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .26; }
+  .seg { stroke: var(--c); stroke-width: 7; stroke-linecap: round; opacity: 0; transition: opacity var(--t-slow) var(--ease-phosphor); }
+  .seg.lit { opacity: 1; filter: drop-shadow(0 0 5px var(--c)); }
+  .express { fill: none; stroke: var(--c); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; opacity: 0; transition: opacity var(--t-slow); }
+  .express.lit { opacity: 1; filter: drop-shadow(0 0 6px var(--c)); }
+  [data-theme='light'] .track { stroke-opacity: .3; } [data-theme='light'] .seg.lit, [data-theme='light'] .express.lit { filter: none; }
+  .line-g { transition: opacity var(--t-base); }
+  .solo .line-g:not(.on) { opacity: .15; }
+  .st { outline: none; cursor: pointer; }
+  .st .dot { fill: var(--bg); stroke: var(--c); stroke-width: 3; transition: fill var(--t-base); }
+  .st.solved .dot, .st.due .dot { fill: var(--c); }
+  .st .glow { fill: var(--c); opacity: 0; filter: blur(6px); }
+  .st.solved .glow { opacity: .55; }
+  .st .ring { fill: none; stroke: none; }
+  .st.due .ring { stroke: var(--due); stroke-width: 1.5; stroke-dasharray: 3 3; animation: spin 12s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .st.due .dot { animation: flick 3s infinite; }
+  .st.next .ring { stroke: var(--text); stroke-width: 1.5; animation: ping 2s var(--ease-out) infinite; transform-box: fill-box; transform-origin: center; }
+  .st:focus-visible .ring, .st.inspect .ring { stroke: var(--text); stroke-width: 2; stroke-dasharray: none; animation: none; }
+  .st .lbl { fill: var(--text-2); font: 500 10.5px var(--font-mono); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .st.solved .lbl, .st.due .lbl { fill: var(--text); }
+  .st:focus-visible .lbl, .st.inspect .lbl { fill: var(--c); }
+  .st .hit { fill: transparent; }
+  @keyframes ping { 0% { transform: scale(.8); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes flick { 0%, 100% { opacity: 1; } 6% { opacity: .3; } 9% { opacity: 1; } 44% { opacity: .35; } 48% { opacity: 1; } }
+  .term rect { fill: var(--c); } .term text { fill: var(--bg); font: 700 10px var(--font-mono); letter-spacing: .12em; text-anchor: middle; }
+  [data-theme='light'] .term text { fill: #fff; }
+  .hub rect.body { fill: var(--raised); stroke: var(--text); stroke-width: 2; }
+  .hub .t1 { fill: var(--text); font: italic 400 25px var(--font-display); text-anchor: middle; }
+  .hub .t2 { fill: var(--text-2); font: 500 10px var(--font-mono); letter-spacing: .14em; text-anchor: middle; }
+  .hub .t3 { fill: var(--accent); font: 500 13px var(--font-mono); text-anchor: middle; }
+  .hub .halo { fill: var(--accent); filter: blur(30px); }
+  .grid line { stroke: var(--hairline); stroke-width: 1; }
+
+  .card { position: absolute; z-index: 6; width: 290px; background: var(--overlay); border: 1px solid var(--hairline-strong); border-radius: var(--r-3); padding: var(--s-4); font-size: var(--fs-xs); box-shadow: 0 24px 60px -20px #000c; }
+  [data-theme='light'] .card { box-shadow: 0 18px 40px -22px #3a2f1a66; }
+  .card[hidden] { display: none; }
+  .card .k { display: flex; justify-content: space-between; gap: var(--s-2); }
+  .card .k span:first-child { color: var(--c); }
+  .card .k span { white-space: nowrap; }
+  .card h3 { font: 400 27px/1.05 var(--font-display); margin: var(--s-2) 0; }
+  .card .acts { display: flex; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--hairline); flex-wrap: wrap; }
+  .card .keys { color: var(--text-2); font-size: var(--fs-2xs); margin-top: var(--s-2); }
+
+  .bar { position: absolute; left: var(--s-6); right: var(--s-6); bottom: var(--s-3); display: flex; gap: var(--s-4); align-items: center; font-size: var(--fs-2xs); color: var(--text-2); z-index: 3; }
+  .bar .grow { flex: 1; }
+
+  .timetable { padding: var(--s-8) var(--s-6) var(--s-9); border-top: 1px solid var(--hairline); }
+  .timetable h2 { font-size: var(--fs-3xl); margin: var(--s-2) 0 var(--s-6); line-height: 1; }
+  .timetable .cols { columns: 280px 4; column-gap: var(--s-6); }
+  .timetable section { break-inside: avoid; margin-bottom: var(--s-6); }
+  .timetable h3 { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2); font: italic 400 24px var(--font-display); }
+  .timetable h3::before { content: ''; width: 22px; height: 6px; border-radius: 3px; background: var(--c); }
+  .timetable h3 small { margin-left: auto; font: 500 var(--fs-2xs) var(--font-mono); color: var(--text-2); }
+  .timetable ol { margin: 0; padding: 0 0 0 10px; list-style: none; border-left: 3px solid color-mix(in oklab, var(--c) 40%, transparent); font-size: var(--fs-xs); }
+  .timetable li { position: relative; padding: 4px 0 4px 16px; display: flex; justify-content: space-between; gap: var(--s-2); }
+  .timetable li::before { content: ''; position: absolute; left: -17px; top: 9px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--c); background: var(--bg); }
+  .timetable li.solved::before, .timetable li.due::before { background: var(--c); }
+  .timetable li a { text-decoration: none; } .timetable li a:hover { text-decoration: underline; }
+  .timetable li span { color: var(--text-2); font-size: var(--fs-2xs); }
+
+  @media (max-width: 1000px) {
+    .map { height: auto; min-height: 0; }
+    #metro { position: relative; height: 62vh; }
+    .bar { position: relative; inset: auto; margin: var(--s-4); flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#timetable">Skip to the timetable (list view)</a>
+<header class="masthead" data-page="metro"></header>
+<script src="nightshift.js"></script>
+
+<main>
+  <section class="map" aria-label="Blind 75 metro map">
+    <svg id="metro" viewBox="0 0 1700 980" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Metro map. Each line is a topic and each station a problem. Arrow keys move along a line, up and down switch lines." aria-describedby="metro-help">
+      <g class="grid" id="grid" aria-hidden="true"></g>
+      <g id="tracks"></g>
+      <g id="hub" class="hub"></g>
+      <foreignObject x="560" y="34" width="580" height="250">
+        <div class="lede" xmlns="http://www.w3.org/1999/xhtml">
+          <p class="kicker">Problem set · Blind 75</p>
+          <h1 class="serif">Ten lines to <em>Interview&nbsp;Day.</em></h1>
+          <p class="prose" id="lede-sub"></p>
+        </div>
+      </foreignObject>
+      <foreignObject x="590" y="680" width="520" height="220">
+        <div class="legend-box" xmlns="http://www.w3.org/1999/xhtml">
+          <ul class="lines" id="legend" aria-label="Lines, select one to show it alone"></ul>
+          <p class="keys" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> along a line</span><span><kbd>↑</kbd><kbd>↓</kbd> change line</span><span><kbd>↵</kbd> open</span><span><kbd>space</kbd> solved</span></p>
+        </div>
+      </foreignObject>
+    </svg>
+    <p id="metro-help" class="sr-only">Lit stations are solved. Press Enter to open a problem, Space to mark it solved. The same stations are listed in the timetable after the map.</p>
+    <div class="card" id="card" hidden aria-hidden="true"></div>
+    <div class="bar"><span class="grow"></span><a class="btn" href="#timetable">Timetable view</a></div>
+  </section>
+
+  <section class="timetable" id="timetable" tabindex="-1" aria-labelledby="tt-h">
+    <p class="kicker">List view · same data as the map</p>
+    <h2 class="serif" id="tt-h">The timetable</h2>
+    <div class="cols" id="tt"></div>
+  </section>
+</main>
+
+<script>
+(async () => {
+  const data = await NS.data;
+  const byId = Object.fromEntries(data.problems.map(p => [p.id, p]));
+  const prog = NS.progress.load(data.problems);
+  const status = id => prog[id] || 'new';
+
+  // Blind 75's own topic groups. The set lists problems in group order; each group starts at the id below.
+  // side: -1 runs west of the hub, 1 east. slot: row offset from the hub, -2 (top) to 2 (bottom).
+  const LINES = [
+    { id: 'binary', name: 'Binary', start: 'sum-of-two-integers', side: -1, slot: -2 },
+    { id: 'array', name: 'Array', start: 'two-sum', side: -1, slot: -1 },
+    { id: 'tree', name: 'Tree', start: 'invert-binary-tree', side: -1, slot: 0 },
+    { id: 'graph', name: 'Graph', start: 'clone-graph', side: -1, slot: 1 },
+    { id: 'heap', name: 'Heap', start: 'top-k-frequent-elements', side: -1, slot: 2 },
+    { id: 'interval', name: 'Interval', start: 'insert-interval', side: 1, slot: -2 },
+    { id: 'string', name: 'String', start: 'longest-substring-without-repeating-characters', side: 1, slot: -1 },
+    { id: 'dp', name: 'Dynamic Programming', start: 'climbing-stairs', side: 1, slot: 0 },
+    { id: 'list', name: 'Linked List', start: 'reverse-linked-list', side: 1, slot: 1 },
+    { id: 'matrix', name: 'Matrix', start: 'word-search', side: 1, slot: 2 },
+  ];
+  const OVERRIDE = { 'house-robber-iii': 'dp' };
+  let cur = null;
+  for (const id of data.sets['blind-75']) {
+    cur = LINES.find(l => l.start === id) || cur;
+    (LINES.find(l => l.id === OVERRIDE[id]) || cur).stations ??= [];
+    (LINES.find(l => l.id === OVERRIDE[id]) || cur).stations.push(id);
+  }
+
+  // Geometry: lines leave the hub in a tight bundle, fan out on 45° diagonals, then run straight to their terminus.
+  const W = 1700, Hh = 980, CX = 850, CY = 500, HUB = 70, TRUNK = 22, ROW = 172, GAP = 44;
+  const NSV = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NSV, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.append(e); return e; };
+  const grid = document.getElementById('grid');
+  for (let x = 40; x < W; x += 40) for (let y = 40; y < Hh; y += 40) el('line', { x1: x - 1.5, x2: x + 1.5, y1: y, y2: y }, grid);
+  const tracks = document.getElementById('tracks');
+  for (const l of LINES) {
+    const s = l.side, k = l.slot, yT = CY + k * TRUNK, yO = CY + k * ROW, d = Math.abs(yO - yT);
+    const x0 = CX + s * HUB, x1 = x0 + s * 34, x2 = x1 + s * d;         // hub edge → end of trunk → end of diagonal
+    const n = l.stations.length, xs = l.stations.map((_, i) => x2 + s * (GAP * .8 + (n - 1 - i) * GAP)); // station 0 is the terminus
+    l.pts = xs.map(x => [x, yO]);
+    const g = el('g', { class: 'line-g', style: `--c:var(--l-${l.id})`, 'data-line': l.id }, tracks);
+    l.g = g;
+    const tx = xs[0] + s * 34;
+    el('path', { class: 'track', d: `M${tx} ${yO}H${x2}L${x1} ${yT}H${x0}` }, g);
+    l.segs = xs.slice(1).map((x, i) => el('line', { class: 'seg', x1: xs[i], y1: yO, x2: x, y2: yO }, g));
+    l.express = el('path', { class: 'express', d: `M${xs.at(-1)} ${yO}H${x2}L${x1} ${yT}H${x0}` }, g);
+    const term = el('g', { class: 'term', transform: `translate(${tx + s * 4} ${yO})`, 'aria-hidden': 'true' }, g);
+    const tw = l.name.length * 7.4 + 18;
+    el('rect', { x: s > 0 ? 0 : -tw, y: -11, width: tw, height: 22, rx: 11 }, term);
+    el('text', { x: s > 0 ? tw / 2 : -tw / 2, y: 3.5 }, term).textContent = l.name.toUpperCase();
+    const up = k <= 0, rot = (up ? -38 : 38) * s, anchor = s > 0 ? 'start' : 'end';
+    l.els = l.stations.map((id, i) => {
+      const [x, y] = l.pts[i], p = byId[id];
+      const st = el('g', { class: 'st', tabindex: -1, role: 'button', 'data-line': l.id, 'data-i': i, transform: `translate(${x} ${y})` }, g);
+      el('circle', { class: 'hit', r: 16 }, st);
+      el('circle', { class: 'glow', r: 10 }, st);
+      el('circle', { class: 'ring', r: 11 }, st);
+      el('circle', { class: 'dot', r: p.difficulty === 'hard' ? 8 : 6.5 }, st);
+      const t = el('text', { class: 'lbl', 'text-anchor': anchor, transform: `rotate(${rot}) translate(${14 * s} ${up ? -2 : 8})` }, st);
+      t.textContent = p.title.length > 30 ? p.title.slice(0, 28) + '…' : p.title;
+      return st;
+    });
+  }
+  const hub = document.getElementById('hub');
+  el('ellipse', { class: 'halo', cx: CX, cy: CY, rx: 70, ry: 60, id: 'hub-halo' }, hub);
+  el('rect', { class: 'body', x: CX - HUB, y: CY - 74, width: HUB * 2, height: 148, rx: 22 }, hub);
+  el('text', { class: 't2', x: CX, y: CY - 36 }, hub).textContent = 'TERMINUS';
+  el('text', { class: 't1', x: CX, y: CY - 6 }, hub).textContent = 'Interview';
+  el('text', { class: 't1', x: CX, y: CY + 20 }, hub).textContent = 'Day';
+  const hubN = el('text', { class: 't3', x: CX, y: CY + 50 }, hub);
+
+  function paint() {
+    let lit = 0, complete = 0, nextStop = null;
+    for (const l of LINES) {
+      let firstNew = -1, s = 0;
+      l.els.forEach((st, i) => {
+        const id = l.stations[i], v = status(id), p = byId[id];
+        st.classList.remove('solved', 'due', 'next');
+        if (v !== 'new') { st.classList.add(v); s++; } else if (firstNew < 0) firstNew = i;
+        st.setAttribute('aria-label', `${p.title}, ${l.name} line, station ${i + 1} of ${l.stations.length}, ${p.difficulty}, ${v === 'new' ? 'not solved' : v === 'due' ? 'solved, review due' : 'solved'}`);
+      });
+      if (firstNew >= 0) { l.els[firstNew].classList.add('next'); nextStop ??= [l, firstNew]; }
+      l.segs.forEach((seg, i) => seg.classList.toggle('lit', status(l.stations[i]) !== 'new' && status(l.stations[i + 1]) !== 'new'));
+      l.express.classList.toggle('lit', s === l.stations.length);
+      l.solved = s; lit += s; if (s === l.stations.length) complete++;
+      // Roving tabindex: one stop per line in the tab order, the next unsolved one.
+      if (!l.els.some(e => e.tabIndex === 0)) l.els[Math.max(firstNew, 0)].tabIndex = 0;
+    }
+    const total = data.sets['blind-75'].length;
+    hubN.textContent = `${lit} / ${total}`;
+    document.getElementById('hub-halo').setAttribute('opacity', (.08 + .5 * lit / total).toFixed(2));
+    const [nl, ni] = nextStop || [];
+    document.getElementById('lede-sub').innerHTML = `${lit} of ${total} stations lit, ${complete} line${complete === 1 ? '' : 's'} complete.` +
+      (nl ? ` Next stop: <strong style="color:var(--text)">${NS.esc(byId[nl.stations[ni]].title)}</strong> on the ${nl.name} line.` : ' Every line runs to Interview Day.');
+    document.getElementById('legend').innerHTML = LINES.map(l => `<li class="${l.solved === l.stations.length ? 'done' : ''}" style="--c:var(--l-${l.id})"><button data-line="${l.id}" aria-pressed="${solo === l.id}"><span class="sw"></span><span>${l.name}</span><span class="n">${l.solved}/${l.stations.length}</span></button></li>`).join('');
+    document.getElementById('tt').innerHTML = LINES.map(l => `<section style="--c:var(--l-${l.id})" aria-labelledby="tt-${l.id}"><h3 id="tt-${l.id}">${l.name}<small>${l.solved}/${l.stations.length}</small></h3><ol>${l.stations.map(id => {
+      const v = status(id);
+      return `<li class="${v}"><a href="problem.html?id=${id}"><span class="sr-only">${v === 'new' ? 'Not solved: ' : v === 'due' ? 'Review due: ' : 'Solved: '}</span>${NS.esc(byId[id].title)}</a><span>${byId[id].difficulty}</span></li>`;
+    }).join('')}</ol></section>`).join('');
+    if (inspected) inspect(...inspected);
+  }
+
+  // Solo a line from the legend.
+  let solo = null;
+  const svg = document.getElementById('metro');
+  document.getElementById('legend').addEventListener('click', e => {
+    const b = e.target.closest('button[data-line]'); if (!b) return;
+    solo = solo === b.dataset.line ? null : b.dataset.line;
+    svg.classList.toggle('solo', !!solo);
+    LINES.forEach(l => l.g.classList.toggle('on', l.id === solo));
+    paint();
+    document.querySelector(`#legend button[data-line="${b.dataset.line}"]`).focus();
+  });
+
+  // Inspector card.
+  const card = document.getElementById('card'), wrap = document.querySelector('.map');
+  let inspected = null;
+  function inspect(l, i) {
+    inspected = [l, i];
+    document.querySelectorAll('.st.inspect').forEach(s => s.classList.remove('inspect'));
+    const st = l.els[i], id = l.stations[i], p = byId[id], v = status(id);
+    st.classList.add('inspect');
+    card.style.setProperty('--c', `var(--l-${l.id})`);
+    card.innerHTML = `<div class="k kicker"><span>${l.name} · stop ${i + 1}/${l.stations.length}</span><span>${v === 'new' ? 'not yet' : v === 'due' ? '✧ review' : '● solved'}</span></div>
+      <h3>${NS.esc(p.title)}</h3>${NS.mag(p.difficulty)}
+      <div class="muted" style="margin-top:8px">time ${NS.esc(p.tc || '—')} · space ${NS.esc(p.sc || '—')}</div>
+      <div class="acts"><a class="btn primary" href="problem.html?id=${id}" data-open>Open problem →</a><button class="btn" data-toggle>${v === 'new' ? 'Mark solved' : 'Mark unsolved'}</button></div>`;
+    card.hidden = false;
+    const r = st.querySelector('.dot').getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    let left = r.left - w.left - 145, top = l.slot <= 0 ? r.bottom - w.top + 18 : r.top - w.top - card.offsetHeight - 18;
+    left = Math.max(12, Math.min(left, w.width - 302));
+    card.style.left = left + 'px'; card.style.top = Math.max(12, top) + 'px';
+  }
+  card.addEventListener('click', e => {
+    const [l, i] = inspected;
+    if (e.target.closest('[data-toggle]')) NS.progress.set(l.stations[i], status(l.stations[i]) === 'new' ? 'solved' : null);
+    if (e.target.closest('[data-open]')) card.querySelector('h3').style.viewTransitionName = 'problem-title';
+  });
+  const at = t => { const st = t.closest('.st'); if (!st) return null; const l = LINES.find(x => x.id === st.dataset.line); return [l, +st.dataset.i]; };
+  svg.addEventListener('pointerover', e => { const a = at(e.target); if (a) inspect(...a); });
+  svg.addEventListener('focusin', e => { const a = at(e.target); if (a) inspect(...a); });
+  svg.addEventListener('click', e => { const a = at(e.target); if (a) { a[0].els[a[1]].focus({ preventScroll: true }); inspect(...a); } });
+  svg.addEventListener('keydown', e => {
+    const a = at(e.target); if (!a) return;
+    const [l, i] = a, move = (nl, ni) => { e.preventDefault(); l.els[i].tabIndex = -1; nl.els.forEach(x => (x.tabIndex = -1)); nl.els[ni].tabIndex = 0; nl.els[ni].focus({ preventScroll: true }); };
+    const toward = l.side < 0 ? 1 : -1; // ArrowRight walks east on the map
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = e.key === 'ArrowRight' ? toward : -toward, ni = i + d; if (ni >= 0 && ni < l.els.length) move(l, ni); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const nl = LINES[(LINES.indexOf(l) + (e.key === 'ArrowDown' ? 1 : LINES.length - 1)) % LINES.length];
+      move(nl, Math.min(i, nl.els.length - 1));
+    }
+    else if (e.key === 'Enter') location.href = `problem.html?id=${l.stations[i]}`;
+    else if (e.key === ' ') { e.preventDefault(); NS.progress.set(l.stations[i], status(l.stations[i]) === 'new' ? 'solved' : null); }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { card.hidden = true; inspected = null; document.querySelectorAll('.st.inspect').forEach(s => s.classList.remove('inspect')); } });
+  addEventListener('progress', paint);
+  paint();
+})();
+</script>
+</body>
+</html>

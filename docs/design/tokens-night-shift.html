@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A · Night Shift · token sheet</title>
+<link rel="stylesheet" href="nightshift.css">
+<link rel="stylesheet" href="tokensheet.css">
+<style>
+  body { font-family: var(--font-text); }
+  .sheet-head h1 { font: 400 clamp(80px, 12vw, 168px)/.85 var(--font-display); margin: 12px 0 24px; letter-spacing: -.02em; }
+  .sheet-head h1 em { color: var(--accent); }
+  .manifesto { font: 400 22px/1.45 var(--font-text); margin: 0; max-width: 34em; color: var(--text); }
+  .principles li { font-family: var(--font-mono); font-size: 13px; color: var(--text-2); }
+  .principles b { color: var(--accent); font-weight: 500; }
+  .sheet h2 { font: italic 400 48px/1 var(--font-display); display: flex; gap: 16px; align-items: baseline; }
+  .sheet h2 .kicker { font-style: normal; }
+  .palette { border-radius: var(--r-3); border-color: var(--hairline-strong); position: relative; overflow: hidden; }
+  .palette h3 { font: 400 32px/1 var(--font-display); }
+  .chip-swatch { border-radius: var(--r-1); }
+  .bar-s { background: var(--accent); box-shadow: var(--glow); border-radius: 1px; }
+  .box-r { border-color: var(--accent); }
+  #motion li { border-radius: var(--r-2); border-color: var(--hairline); }
+  .ball { background: var(--accent); box-shadow: var(--glow); }
+  .type-row { border-color: var(--hairline); }
+
+  /* specimen skin */
+  #specimen { border: 1px solid var(--hairline); border-radius: var(--r-3); padding: 24px; background: var(--bg); }
+  .spec-cats a { font: 500 12px var(--font-mono); text-decoration: none; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 2px solid transparent; }
+  .spec-cats a::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .spec-cats a[aria-current] { color: var(--text); border-color: var(--c); }
+  .spec-card { background: var(--overlay); border: 1px solid var(--hairline-strong); border-radius: var(--r-3); padding: 20px; }
+  .spec-kicker { margin: 0; font: 500 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
+  .spec-title { font: 400 44px/1 var(--font-display); margin: 10px 0 12px; }
+  .spec-diff { font: 500 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-2); }
+  .spec-diff::before { content: '● ● ● '; color: var(--text); letter-spacing: 0; }
+  .spec-tag { font: 500 11px var(--font-mono); border: 1px solid var(--hairline-strong); border-radius: var(--r-1); padding: 3px 6px; color: var(--text-2); }
+  .spec-body { font: 400 18px/1.6 var(--font-text); }
+  .spec-body code, .spec-code { font-family: var(--font-mono); }
+  .spec-body code { background: var(--raised); border: 1px solid var(--hairline); padding: 1px 4px; border-radius: var(--r-1); color: var(--text); font-size: 15px; }
+  .spec-cost { display: flex; gap: 24px; font: 400 12px var(--font-mono); color: var(--text-2); margin-bottom: 16px; } .spec-cost b { color: var(--accent); font-weight: 500; }
+  .spec-btn { font: 500 12px var(--font-mono); padding: 8px 12px; border-radius: var(--r-2); border: 1px solid var(--hairline-strong); background: var(--raised); color: var(--text); cursor: pointer; }
+  .spec-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .spec-list { font: 400 13px var(--font-mono); border: 1px solid var(--hairline); border-radius: var(--r-3); padding: 8px 12px; }
+  .spec-list li { padding: 7px 0; border-bottom: 1px solid var(--hairline); } .spec-list li:last-child { border: 0; }
+  .spec-list .st { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--text-2); justify-self: center; }
+  .spec-list .solved .st { background: var(--dsa); border-color: var(--dsa); box-shadow: 0 0 10px var(--dsa); }
+  .spec-list .due .st { border: 1.5px dashed var(--due); animation: fl 3s infinite; }
+  .spec-list .d { color: var(--text-2); font-size: 11px; }
+  .spec-code { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-3); padding: 14px; font-size: 13px; line-height: 1.65; color: var(--text); }
+  .kw { color: var(--accent); } .num { color: var(--ood); } .fn { color: var(--dp); } .com { color: var(--text-3); font-style: italic; }
+  @keyframes fl { 0%, 100% { opacity: 1; } 8% { opacity: .2; } 10% { opacity: 1; } 50% { opacity: .3; } 53% { opacity: 1; } }
+
+  /* signature details */
+  .sig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .sig > div { border: 1px solid var(--hairline); border-radius: var(--r-3); padding: 20px; background: var(--surface); font-size: 15px; line-height: 1.5; }
+  .sig h3 { font: 400 26px/1.1 var(--font-display); margin: 0 0 8px; }
+  .sig p { margin: 0 0 12px; color: var(--text-2); }
+  .mags { display: flex; gap: 28px; align-items: center; font: 500 11px var(--font-mono); color: var(--text-2); }
+  .mags span { display: grid; justify-items: center; gap: 8px; }
+  .mags i { border-radius: 50%; background: var(--dsa); box-shadow: 0 0 12px var(--dsa); display: block; }
+  .grain-demo { height: 90px; border-radius: var(--r-2); background: var(--bg); position: relative; overflow: hidden; border: 1px solid var(--hairline); }
+  .grain-demo::after { content: ''; position: absolute; inset: 0; background: inherit; opacity: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: overlay; opacity: .6; }
+  .vt { width: 100%; border-collapse: collapse; font: 400 12px var(--font-mono); }
+  .vt td { padding: 5px 0; border-bottom: 1px solid var(--hairline); } .vt td:first-child { color: var(--accent); }
+  @media (max-width: 900px) { .sig { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <nav class="sheet-nav" aria-label="Design docs">
+    <a href="index.html">docs/design</a><span aria-hidden="true">/</span>
+    <a href="tokens-night-shift.html" aria-current="page">A · Night Shift</a><a href="tokens-transit.html">B · Transit</a><a href="tokens-riso.html">C · Riso</a>
+    <span class="grow"></span><a href="constellation.html">Prototypes →</a>
+    <button class="btn" id="theme">◐ theme</button>
+  </nav>
+
+  <header class="sheet-head lede-grid">
+    <div>
+      <p class="kicker">Direction A · recommended · dark-first</p>
+      <h1>Night <em>Shift</em></h1>
+      <p class="manifesto">An IDE at 2 a.m. set like a literary quarterly. Ink surfaces, one phosphor per category, serif for what you read and mono for what you measure. Progress glows; neglect flickers.</p>
+    </div>
+    <ul class="principles">
+      <li><b>01</b><span>Ink, not grey. Surfaces are blue-black and warm the closer they get to you.</span></li>
+      <li><b>02</b><span>One phosphor per category. DSA green, System Design amber, OOD cyan, Design Patterns violet, Behavioral rose. Never two on one screen.</span></li>
+      <li><b>03</b><span>Serif reads, mono measures. Titles and prose in Instrument Serif and Newsreader; data, code and UI in JetBrains Mono.</span></li>
+      <li><b>04</b><span>Light is earned. Glow means solved, flicker means due, dim means not yet. No decorative glow.</span></li>
+      <li><b>05</b><span>Motion is continuity. Native View Transitions morph a star into its page; nothing bounces.</span></li>
+    </ul>
+  </header>
+
+  <section aria-labelledby="h-spec"><h2 id="h-spec">Specimen <span class="kicker">the same components in all three directions</span></h2><div id="specimen"></div></section>
+  <section aria-labelledby="h-col"><h2 id="h-col">Colour <span class="kicker">night and day shift, with live contrast</span></h2><div class="palettes" id="colors"></div></section>
+  <section aria-labelledby="h-type"><h2 id="h-type">Type <span class="kicker">Instrument Serif · Newsreader · JetBrains Mono</span></h2><div id="type"></div></section>
+  <section class="trio">
+    <div><h2>Spacing</h2><ul id="space"></ul></div>
+    <div><h2>Radius</h2><ul id="radius"></ul></div>
+    <div><h2>Motion</h2><ul id="motion"></ul></div>
+  </section>
+  <section aria-labelledby="h-sig"><h2 id="h-sig">Signature details</h2>
+    <div class="sig">
+      <div><h3>Magnitude, not traffic lights</h3><p>Difficulty is star size and pip count, so category colour stays the only hue on screen.</p>
+        <div class="mags"><span><i style="width:5px;height:5px"></i>easy</span><span><i style="width:8px;height:8px"></i>medium</span><span><i style="width:12px;height:12px"></i>hard</span></div></div>
+      <div><h3>Grain at 8%</h3><p>An SVG turbulence tile, blended with overlay at <code>--grain</code>. It stops the ink from looking like a flat fill; focus mode raises it to 12%.</p><div class="grain-demo" aria-hidden="true"></div></div>
+      <div><h3>View Transitions</h3><p>Cross-document: <code>@view-transition { navigation: auto }</code>. Shared names:</p>
+        <table class="vt"><tr><td>masthead</td><td>stays put across pages</td></tr><tr><td>problem-title</td><td>card or star title → page h1</td></tr><tr><td>statement · code · notes</td><td>panes morph in focus mode</td></tr><tr><td>root</td><td>circle reveal on theme switch</td></tr></table></div>
+    </div>
+  </section>
+</main>
+<script>
+  // Night Shift's source of truth is nightshift.css; read both themes from it rather than repeating hex codes.
+  const keys = ['bg', 'surface', 'raised', 'overlay', 'hairline', 'hairline-strong', 'text', 'text-2', 'text-3', 'dsa', 'sd', 'ood', 'dp', 'beh', 'due', 'danger', 'on-accent',
+    'l-array', 'l-binary', 'l-dp', 'l-list', 'l-tree', 'l-heap', 'l-graph', 'l-interval', 'l-string', 'l-matrix'];
+  const probe = theme => { const d = document.createElement('div'); if (theme) d.dataset.theme = theme; document.body.append(d); const cs = getComputedStyle(d); const o = Object.fromEntries(keys.map(k => [k, cs.getPropertyValue('--' + k).trim()])); d.remove(); return o; };
+  const M = 'JetBrains Mono, monospace', D = 'Instrument Serif, serif', T = 'Newsreader, serif';
+  window.SHEET = {
+    id: 'night-shift', defaultTheme: 'dark', themeNames: { dark: 'Night shift', light: 'Day shift' },
+    colors: { dark: probe(), light: probe('light') },
+    groups: [['Ink surfaces', ['bg', 'surface', 'raised', 'overlay', 'hairline', 'hairline-strong']], ['Text', ['text', 'text-2', 'text-3', 'on-accent']],
+      ['Phosphor · one per category', ['dsa', 'sd', 'ood', 'dp', 'beh']], ['State', ['due', 'danger']],
+      ['Series · maps and charts', ['l-array', 'l-binary', 'l-dp', 'l-list', 'l-tree', 'l-heap', 'l-graph', 'l-interval', 'l-string', 'l-matrix']]],
+    checks: [['text', 'bg'], ['text-2', 'bg'], ['text-3', 'bg'], ['text', 'raised'], ['text-2', 'raised'], ['dsa', 'bg'], ['sd', 'bg'], ['ood', 'bg'], ['dp', 'bg'], ['beh', 'bg'], ['due', 'bg'], ['danger', 'bg'], ['on-accent', 'dsa'],
+      ...['l-array', 'l-binary', 'l-dp', 'l-list', 'l-tree', 'l-heap', 'l-graph', 'l-interval', 'l-string', 'l-matrix'].map(k => [k, 'bg', 'ui'])],
+    type: [
+      ['display', D, 112, .95, 400, '92 of 201 stars lit.'],
+      ['title', D, 68, 1, 400, 'Minimum Window Substring'],
+      ['section', D, 44, 1.05, 400, 'Dynamic Programming', 'font-style:italic'],
+      ['card', D, 28, 1.1, 400, 'Word Break'],
+      ['prose', T, 18, 1.6, 400, 'Given two strings s and t, return the minimum window of s that contains every character of t.'],
+      ['prose-sm', T, 15.5, 1.55, 400, 'Each rung you climb shortens the gap before this problem comes back for review.'],
+      ['ui', M, 14, 1.5, 400, 'Mark solved · Focus · Start clock'],
+      ['data', M, 12, 1.4, 500, 'time O(n+m) · space O(n+m) · LC 76'],
+      ['kicker', M, 11, 1.2, 500, 'CONSTELLATION 10 OF 20', 'letter-spacing:.14em'],
+      ['code', M, 13, 1.65, 400, 'while missing == 0: left += 1'],
+    ],
+    space: [4, 8, 12, 16, 24, 32, 48, 64, 96],
+    radius: [['r-1', 2, 'chips, kbd'], ['r-2', 4, 'buttons, inputs'], ['r-3', 8, 'panes, cards'], ['pill', 999, 'review chips']],
+    motion: [['instant', 80, 'cubic-bezier(.2,.8,.2,1)', 'press feedback'], ['quick', 160, 'cubic-bezier(.2,.8,.2,1)', 'hover, borders'], ['base', 240, 'cubic-bezier(.2,.8,.2,1)', 'HUD fades'],
+      ['slow', 480, 'cubic-bezier(.2,.8,.2,1)', 'page morph, labels'], ['zoom', 720, 'cubic-bezier(.65,0,.35,1)', 'constellation zoom'], ['phosphor', 480, 'cubic-bezier(.05,.9,.1,1)', 'hint develops, line lights']],
+  };
+</script>
+<script src="tokensheet.js"></script>
+</body>
+</html>

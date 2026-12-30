@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B · Transit · token sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Inter+Tight:wght@500;700;800;900&family=Inter:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="tokensheet.css">
+<style>
+  :root { --font-display: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; --font-text: 'Inter', 'Helvetica Neue', Arial, sans-serif; --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+  body { border-top: 10px solid var(--rule); font-feature-settings: 'tnum', 'ss01'; }
+  .sheet-nav a { font-family: var(--font-text); font-weight: 500; font-size: 13px; }
+  .sheet-nav button { all: unset; cursor: pointer; font: 700 12px var(--font-text); background: var(--rule); color: var(--bg); padding: 8px 12px; }
+  .sheet-nav button:focus-visible { outline: 3px solid var(--signal); }
+  .sheet-head h1 { font: 900 clamp(96px, 15vw, 220px)/.8 var(--font-display); letter-spacing: -.06em; margin: 16px 0 28px; }
+  .kicker { font: 700 12px/1 var(--font-text); letter-spacing: .08em; text-transform: uppercase; margin: 0; }
+  .manifesto { font: 500 24px/1.3 var(--font-text); letter-spacing: -.01em; margin: 0; max-width: 30em; }
+  .principles li { border-top: 3px solid var(--rule); padding-top: 10px; font: 400 15px/1.4 var(--font-text); }
+  .principles b { font: 800 18px var(--font-display); }
+  .sheet h2 { font: 800 44px/1 var(--font-display); letter-spacing: -.03em; border-top: 6px solid var(--rule); padding-top: 14px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  .sheet h2 .kicker { color: var(--text-2); }
+  .palette { border: 0; border-top: 6px solid var(--rule); padding: 16px 0; }
+  .palette h3 { font: 800 28px var(--font-display); letter-spacing: -.02em; }
+  .palette.t-dark { padding: 16px; }
+  .chip-swatch { border: 0; outline: 1px solid var(--hairline); }
+  .bar-s { background: var(--rule); height: 16px; }
+  .box-r { border-width: 4px; border-color: var(--rule); }
+  #motion li { border: 0; border-top: 2px solid var(--rule); }
+  .ball { border-radius: 0; background: var(--dsa); }
+  .checks .pass { color: var(--ood); } .checks .fail { color: var(--sd); }
+
+  /* specimen skin: wayfinding signage */
+  #specimen { background: var(--bg); }
+  .spec-cats { gap: 0; border-bottom: 3px solid var(--rule); }
+  .spec-cats a { font: 700 14px var(--font-text); text-decoration: none; color: var(--text); padding: 10px 16px 10px 0; display: inline-flex; align-items: center; gap: 8px; }
+  .spec-cats a::before { content: ''; width: 18px; height: 18px; background: var(--c); border-radius: 50%; }
+  .spec-cats a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .spec-card { border-top: 10px solid var(--dsa); padding: 20px 0 0; }
+  .spec-kicker { margin: 0; font: 700 13px var(--font-text); text-transform: uppercase; letter-spacing: .06em; display: flex; gap: 8px; align-items: center; }
+  .spec-kicker::before { content: 'D'; width: 26px; height: 26px; border-radius: 50%; background: var(--dsa); color: var(--on-cat); display: grid; place-items: center; font: 800 14px var(--font-display); }
+  .spec-title { font: 800 54px/.95 var(--font-display); letter-spacing: -.04em; margin: 12px 0 16px; }
+  .spec-diff { font: 700 12px var(--font-text); text-transform: uppercase; letter-spacing: .06em; background: var(--rule); color: var(--bg); padding: 5px 10px; border-radius: 999px; }
+  .spec-tag { font: 500 13px var(--font-text); border: 2px solid var(--rule); padding: 3px 8px; }
+  .spec-body { font: 400 18px/1.5 var(--font-text); max-width: 32em; }
+  .spec-body code { font: 500 15px var(--font-mono); background: var(--signal); color: #111; padding: 0 4px; }
+  .spec-cost { display: flex; gap: 0; margin-bottom: 16px; font: 500 13px var(--font-text); }
+  .spec-cost span { border: 2px solid var(--rule); padding: 8px 12px; margin-right: -2px; } .spec-cost b { font: 700 22px var(--font-display); display: block; }
+  .spec-btn { font: 700 14px var(--font-text); padding: 12px 18px; border: 3px solid var(--rule); background: var(--bg); color: var(--text); cursor: pointer; border-radius: 0; }
+  .spec-btn.primary { background: var(--rule); color: var(--bg); }
+  .spec-list { position: relative; font: 500 15px var(--font-text); }
+  .spec-list::before { content: ''; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 6px; background: var(--dsa); }
+  .spec-list li { padding: 8px 0; }
+  .spec-list .st { width: 20px; height: 20px; border-radius: 50%; border: 4px solid var(--dsa); background: var(--bg); position: relative; z-index: 1; }
+  .spec-list .solved .st { background: var(--dsa); }
+  .spec-list .due .st { border-color: var(--signal); background: var(--signal); box-shadow: 0 0 0 2px var(--rule); }
+  .spec-list .d { font: 500 12px var(--font-mono); color: var(--text-2); }
+  .spec-code { background: #111; color: #f5f5f0; padding: 16px; font: 400 13px/1.65 var(--font-mono); }
+  .kw { color: #ffd329; font-weight: 700; } .num { color: #7fb3ff; } .fn { color: #ffffff; text-decoration: underline; } .com { color: #9a9a94; }
+  .verdict { border: 3px solid var(--rule); padding: 20px; font: 400 16px/1.5 var(--font-text); }
+  .verdict h3 { font: 800 26px var(--font-display); margin: 0 0 8px; letter-spacing: -.02em; }
+  .verdict p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <nav class="sheet-nav" aria-label="Design docs">
+    <a href="index.html">docs/design</a><span aria-hidden="true">/</span>
+    <a href="tokens-night-shift.html">A · Night Shift</a><a href="tokens-transit.html" aria-current="page">B · Transit</a><a href="tokens-riso.html">C · Riso</a>
+    <span class="grow"></span><button id="theme">Switch theme</button>
+  </nav>
+  <header class="sheet-head lede-grid">
+    <div>
+      <p class="kicker">Direction B · light-first · wayfinding</p>
+      <h1>Transit</h1>
+      <p class="manifesto">The site as a transit authority. Every pattern is a line, every problem a stop, and every page is signage: heavy rules, a strict grid, one grotesk at many weights, colour only where it means a route.</p>
+    </div>
+    <ul class="principles">
+      <li><b>01</b><span>Signage over decoration. If it doesn't help you find the next problem, it isn't there.</span></li>
+      <li><b>02</b><span>Category colours are line colours, shown as solid fills with on-colour text, never as body text.</span></li>
+      <li><b>03</b><span>Numbers are big. Counts and complexities set at display size, tabular figures.</span></li>
+      <li><b>04</b><span>Square corners; pills only for line badges and difficulty.</span></li>
+      <li><b>05</b><span>Motion is mechanical: departure-board flips and linear slides, never springs.</span></li>
+    </ul>
+  </header>
+  <section aria-labelledby="h-spec"><h2 id="h-spec">Specimen <span class="kicker">same components as A and C</span></h2><div id="specimen"></div></section>
+  <section aria-labelledby="h-col"><h2 id="h-col">Colour <span class="kicker">day service and night service</span></h2><div class="palettes" id="colors"></div></section>
+  <section aria-labelledby="h-type"><h2 id="h-type">Type <span class="kicker">Inter Tight · Inter · IBM Plex Mono</span></h2><div id="type"></div></section>
+  <section class="trio"><div><h2>Spacing</h2><ul id="space"></ul></div><div><h2>Radius</h2><ul id="radius"></ul></div><div><h2>Motion</h2><ul id="motion"></ul></div></section>
+  <section aria-labelledby="h-v"><h2 id="h-v">Verdict</h2>
+    <div class="verdict"><h3>Clearest, least memorable.</h3>
+      <p>Transit is the most legible of the three and the cheapest to build on shadcn/ui. It suits the metro map perfectly, but the Pattern Constellation loses its night sky, and the site would look like a well-made dashboard rather than a place you return to at night.</p>
+      <p>Known cost: the yellow Behavioral line fails 3:1 on white (see the day-service check) and needs a 2px <code>--casing</code> outline everywhere it is drawn.</p></div>
+  </section>
+</main>
+<script>
+  const D = "'Inter Tight', sans-serif", T = "'Inter', sans-serif", M = "'IBM Plex Mono', monospace";
+  window.SHEET = {
+    id: 'transit', defaultTheme: 'light', themeNames: { light: 'Day service', dark: 'Night service' },
+    colors: {
+      light: { bg: '#ffffff', surface: '#f4f4f1', raised: '#ffffff', hairline: '#d9d9d4', rule: '#111111', casing: '#111111', text: '#111111', 'text-2': '#4a4a4a', 'text-3': '#6b6b6b',
+        dsa: '#0057b8', sd: '#d52b1e', ood: '#00782a', dp: '#9b0056', beh: '#ffd329', 'on-cat': '#ffffff', 'on-beh': '#111111', signal: '#ffd329' },
+      dark: { bg: '#0d0d0d', surface: '#181818', raised: '#202020', hairline: '#333333', rule: '#f5f5f0', casing: '#f5f5f0', text: '#f5f5f0', 'text-2': '#b5b5ad', 'text-3': '#8c8c85',
+        dsa: '#4d94ff', sd: '#ff5a4f', ood: '#33c26a', dp: '#ef5fa7', beh: '#ffd329', 'on-cat': '#0d0d0d', 'on-beh': '#0d0d0d', signal: '#ffd329' },
+    },
+    groups: [['Ground', ['bg', 'surface', 'raised', 'hairline', 'rule', 'casing']], ['Text', ['text', 'text-2', 'text-3']], ['Lines · one per category', ['dsa', 'sd', 'ood', 'dp', 'beh']], ['On line colour', ['on-cat', 'on-beh', 'signal']]],
+    checks: [['text', 'bg'], ['text-2', 'bg'], ['text-3', 'bg'], ['text', 'surface'], ['on-cat', 'dsa'], ['on-cat', 'sd'], ['on-cat', 'ood'], ['on-cat', 'dp'], ['on-beh', 'beh'],
+      ['dsa', 'bg', 'ui'], ['sd', 'bg', 'ui'], ['ood', 'bg', 'ui'], ['dp', 'bg', 'ui'], ['beh', 'bg', 'ui'], ['casing', 'bg', 'ui']],
+    type: [
+      ['display', D, 160, .8, 900, '92/201', 'letter-spacing:-.06em'],
+      ['title', D, 64, .95, 800, 'Minimum Window Substring', 'letter-spacing:-.04em'],
+      ['section', D, 40, 1, 800, 'Dynamic Programming', 'letter-spacing:-.03em'],
+      ['card', D, 24, 1.1, 700, 'Word Break', 'letter-spacing:-.02em'],
+      ['body', T, 18, 1.5, 400, 'Given two strings s and t, return the minimum window of s that contains every character of t.'],
+      ['ui', T, 14, 1.4, 700, 'NEXT STOP · Coin Change', 'letter-spacing:.06em'],
+      ['data', M, 13, 1.4, 500, 'time O(n+m) · space O(n+m) · LC 76'],
+      ['code', M, 13, 1.65, 400, 'while missing == 0: left += 1'],
+    ],
+    space: [4, 8, 16, 24, 32, 48, 64, 96, 128],
+    radius: [['none', 0, 'everything'], ['pill', 999, 'line badges, difficulty']],
+    motion: [['flip', 240, 'steps(6, end)', 'departure board counters'], ['slide', 200, 'linear', 'panels, list reveals'], ['settle', 160, 'cubic-bezier(.2,0,0,1)', 'hover, focus'], ['route', 600, 'cubic-bezier(.4,0,.2,1)', 'line draws to next stop']],
+  };
+</script>
+<script src="tokensheet.js"></script>
+</body>
+</html>

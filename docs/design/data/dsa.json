@@ -1,0 +1,3862 @@
+{
+ "source": "src/content/dsa/posts/*.mdx, src/config/problem-sets/dsa.ts",
+ "patterns": [
+  {
+   "id": "sliding-window",
+   "name": "Sliding Window",
+   "count": 8
+  },
+  {
+   "id": "two-pointers",
+   "name": "Two Pointers",
+   "count": 16
+  },
+  {
+   "id": "binary-search",
+   "name": "Binary Search",
+   "count": 12
+  },
+  {
+   "id": "backtracking",
+   "name": "Backtracking",
+   "count": 11
+  },
+  {
+   "id": "trie",
+   "name": "Trie",
+   "count": 4
+  },
+  {
+   "id": "heap",
+   "name": "Heaps",
+   "count": 9
+  },
+  {
+   "id": "linked-list",
+   "name": "Linked Lists",
+   "count": 13
+  },
+  {
+   "id": "tree",
+   "name": "Trees",
+   "count": 22
+  },
+  {
+   "id": "graph",
+   "name": "Graphs",
+   "count": 18
+  },
+  {
+   "id": "dp",
+   "name": "Dynamic Programming",
+   "count": 33
+  },
+  {
+   "id": "stack",
+   "name": "Stacks & Queues",
+   "count": 11
+  },
+  {
+   "id": "bits",
+   "name": "Bit Manipulation",
+   "count": 4
+  },
+  {
+   "id": "greedy",
+   "name": "Greedy",
+   "count": 8
+  },
+  {
+   "id": "divide",
+   "name": "Divide & Conquer",
+   "count": 3
+  },
+  {
+   "id": "matrix",
+   "name": "Matrix",
+   "count": 4
+  },
+  {
+   "id": "hashing",
+   "name": "Hashing",
+   "count": 11
+  },
+  {
+   "id": "sorting",
+   "name": "Sorting",
+   "count": 3
+  },
+  {
+   "id": "math",
+   "name": "Math",
+   "count": 1
+  },
+  {
+   "id": "string",
+   "name": "Strings",
+   "count": 9
+  },
+  {
+   "id": "array",
+   "name": "Arrays",
+   "count": 1
+  }
+ ],
+ "problems": [
+  {
+   "id": "3sum",
+   "title": "3Sum",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "two-pointers",
+    "sorting"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "meta",
+    "amazon",
+    "microsoft",
+    "intuit",
+    "salesforce",
+    "flipkart",
+    "google"
+   ],
+   "tc": "O(n^2)",
+   "sc": "O(1)",
+   "leetid": 15
+  },
+  {
+   "id": "add-two-numbers",
+   "title": "Add Two Numbers",
+   "difficulty": "medium",
+   "tags": [
+    "linked-list",
+    "math",
+    "recursion"
+   ],
+   "pattern": "linked-list",
+   "companies": [
+    "google",
+    "amazon",
+    "microsoft",
+    "meta",
+    "bloomberg",
+    "nvidia",
+    "adobe",
+    "goldman",
+    "uber",
+    "apple",
+    "oracle"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 2
+  },
+  {
+   "id": "alien-dictionary",
+   "title": "Alien Dictionary",
+   "difficulty": "hard",
+   "tags": [
+    "string",
+    "topological-sort",
+    "graph"
+   ],
+   "pattern": "graph",
+   "companies": [
+    "airbnb",
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "google",
+    "microsoft",
+    "oracle",
+    "pinterest",
+    "snapchat",
+    "twitter",
+    "uber",
+    "vmware"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 269
+  },
+  {
+   "id": "basic-calculator",
+   "title": "Basic Calculator",
+   "difficulty": "hard",
+   "tags": [
+    "math",
+    "string",
+    "stack",
+    "recursion"
+   ],
+   "pattern": "stack",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 224
+  },
+  {
+   "id": "basic-calculator-ii",
+   "title": "Basic Calculator II",
+   "difficulty": "medium",
+   "tags": [
+    "math",
+    "string",
+    "stack"
+   ],
+   "pattern": "stack",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 227
+  },
+  {
+   "id": "best-time-to-buy-and-sell-stock",
+   "title": "Best Time to Buy and Sell Stock",
+   "difficulty": "easy",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 121
+  },
+  {
+   "id": "best-time-to-buy-and-sell-stock-ii",
+   "title": "Best Time to Buy and Sell Stock II",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming",
+    "greedy"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "meta",
+    "amazon"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 122
+  },
+  {
+   "id": "best-time-to-buy-and-sell-stock-iii",
+   "title": "Best Time to Buy and Sell Stock III",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "meta",
+    "amazon"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 123
+  },
+  {
+   "id": "binary-search-tree-iterator",
+   "title": "Binary Search Tree Iterator",
+   "difficulty": "medium",
+   "tags": [
+    "stack",
+    "tree",
+    "design",
+    "binary-search-tree",
+    "binary-tree",
+    "iterator"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "meta",
+    "google",
+    "linkedin",
+    "apple",
+    "amazon"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 173
+  },
+  {
+   "id": "binary-tree-level-order-traversal",
+   "title": "Binary Tree Level Order Traversal",
+   "difficulty": "medium",
+   "tags": [
+    "tree",
+    "breadth-first-search",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 102
+  },
+  {
+   "id": "binary-tree-maximum-path-sum",
+   "title": "Binary Tree Maximum Path Sum",
+   "difficulty": "hard",
+   "tags": [
+    "binary-tree",
+    "depth-first-search",
+    "dynamic-programming",
+    "tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "O(h)",
+   "sc": "O(1)",
+   "leetid": 124
+  },
+  {
+   "id": "binary-tree-right-side-view",
+   "title": "Binary Tree Right Side View",
+   "difficulty": "medium",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "breadth-first-search",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "apple",
+    "sap",
+    "uber",
+    "flipkart",
+    "goldman",
+    "atlassian",
+    "amazon",
+    "adobe"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 199
+  },
+  {
+   "id": "binary-tree-zigzag-level-order-traversal",
+   "title": "Binary Tree Zigzag Level Order Traversal",
+   "difficulty": "medium",
+   "tags": [
+    "binary-tree",
+    "breadth-first-search",
+    "tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "amazon",
+    "flipkart",
+    "microsoft",
+    "expedia",
+    "goldman"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 103
+  },
+  {
+   "id": "burning-tree",
+   "title": "Burning Tree",
+   "difficulty": "medium",
+   "tags": [
+    "binary-tree",
+    "breadth-first-search",
+    "queue",
+    "tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "amazon"
+   ],
+   "tc": "O(n)",
+   "sc": "O(2^h)",
+   "leetid": 2385
+  },
+  {
+   "id": "bus-routes",
+   "title": "Bus Routes",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "hash-table",
+    "breadth-first-search"
+   ],
+   "pattern": "graph",
+   "companies": [
+    "uber"
+   ],
+   "tc": "O(s+r^2)",
+   "sc": "O(s+r)",
+   "leetid": 833
+  },
+  {
+   "id": "cheapest-flights-within-k-stops",
+   "title": "Cheapest Flights Within K Stops",
+   "difficulty": "medium",
+   "tags": [
+    "breadth-first-search",
+    "depth-first-search",
+    "dynamic-programming",
+    "graph"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(n^k)",
+   "sc": "O(n^2k)",
+   "leetid": 787
+  },
+  {
+   "id": "cherry-pickup-ii",
+   "title": "Cherry Pickup II",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "dynamic-programming",
+    "matrix"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "apple",
+    "google",
+    "oracle"
+   ],
+   "tc": "O(mn^2)",
+   "sc": "O(mn^2)",
+   "leetid": 1559
+  },
+  {
+   "id": "climbing-stairs",
+   "title": "Climbing Stairs",
+   "difficulty": "easy",
+   "tags": [
+    "math",
+    "dynamic-programming",
+    "memoization"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 70
+  },
+  {
+   "id": "clone-graph",
+   "title": "Clone Graph",
+   "difficulty": "medium",
+   "tags": [
+    "depth-first-search",
+    "graph",
+    "hash-table"
+   ],
+   "pattern": "graph",
+   "companies": [
+    "google",
+    "meta",
+    "amazon",
+    "uber",
+    "apple",
+    "salesforce",
+    "microsoft"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 133
+  },
+  {
+   "id": "coin-change",
+   "title": "Coin Change",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "amazon",
+    "apple",
+    "google",
+    "microsoft",
+    "adobe",
+    "paypal",
+    "meta",
+    "paypal",
+    "walmart",
+    "salesforce",
+    "goldman"
+   ],
+   "tc": "O(n*amount)",
+   "sc": "O(amount)",
+   "leetid": 322
+  },
+  {
+   "id": "combination-sum",
+   "title": "Combination Sum",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "backtracking"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "adobe",
+    "airbnb",
+    "amazon",
+    "apple",
+    "meta",
+    "goldman",
+    "linkedin",
+    "microsoft",
+    "salesforce",
+    "uber",
+    "flipkart"
+   ],
+   "tc": "O(2^n)",
+   "sc": "O(n)",
+   "leetid": 32
+  },
+  {
+   "id": "construct-binary-tree-from-preorder-and-inorder-traversal",
+   "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-tree",
+    "divide-and-conquer",
+    "tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "O(h)",
+   "sc": "O(1)",
+   "leetid": 105
+  },
+  {
+   "id": "container-with-most-water",
+   "title": "Container With Most Water",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "two-pointers",
+    "greedy"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "meta",
+    "google",
+    "amazon",
+    "adobe",
+    "flipkart",
+    "sap",
+    "oracle",
+    "goldman",
+    "microsoft",
+    "expedia"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 11
+  },
+  {
+   "id": "contains-duplicate",
+   "title": "Contains Duplicate",
+   "difficulty": "easy",
+   "tags": [
+    "array",
+    "hash-table",
+    "sorting"
+   ],
+   "pattern": "hashing",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 217
+  },
+  {
+   "id": "convert-binary-tree-to-dll",
+   "title": "Convert Binary Tree to DLL",
+   "difficulty": "medium",
+   "tags": [
+    "binary-tree",
+    "linked-list",
+    "tree"
+   ],
+   "pattern": "linked-list",
+   "companies": [
+    "amazon",
+    "microsoft",
+    "meta",
+    "salesforce"
+   ],
+   "tc": "O(n)",
+   "sc": "O(h)",
+   "leetid": null
+  },
+  {
+   "id": "count-and-say",
+   "title": "Count and Say",
+   "difficulty": "medium",
+   "tags": [
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 38
+  },
+  {
+   "id": "count-of-smaller-numbers-after-self",
+   "title": "Count of Smaller Numbers After Self",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "divide-and-conquer",
+    "sorting"
+   ],
+   "pattern": "divide",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(nlogn)",
+   "sc": "O(n)",
+   "leetid": 315
+  },
+  {
+   "id": "counting-bits",
+   "title": "Counting Bits",
+   "difficulty": "easy",
+   "tags": [
+    "dynamic-programming",
+    "bit-manipulation"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 338
+  },
+  {
+   "id": "course-schedule",
+   "title": "Course Schedule",
+   "difficulty": "medium",
+   "tags": [
+    "depth-first-search",
+    "breadth-first-search",
+    "graph",
+    "topological-sort"
+   ],
+   "pattern": "graph",
+   "companies": [
+    "amazon",
+    "flipkart",
+    "microsoft",
+    "uber",
+    "apple",
+    "expedia"
+   ],
+   "tc": "O(V+E)",
+   "sc": "O(V+E)",
+   "leetid": 207
+  },
+  {
+   "id": "course-schedule-ii",
+   "title": "Course Schedule II",
+   "difficulty": "medium",
+   "tags": [
+    "depth-first-search",
+    "graph",
+    "topological-sort"
+   ],
+   "pattern": "graph",
+   "companies": [
+    "apple",
+    "uber",
+    "meta",
+    "amazon",
+    "salesforce"
+   ],
+   "tc": "O(V+E)",
+   "sc": "O(V+E)",
+   "leetid": 210
+  },
+  {
+   "id": "course-schedule-iii",
+   "title": "Course Schedule III",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "greedy",
+    "heap"
+   ],
+   "pattern": "heap",
+   "companies": [],
+   "tc": "O(nlogn)",
+   "sc": "O(n)",
+   "leetid": 630
+  },
+  {
+   "id": "daily-temperatures",
+   "title": "Daily Temperatures",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "stack",
+    "monotonic-stack"
+   ],
+   "pattern": "stack",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 739
+  },
+  {
+   "id": "decode-string",
+   "title": "Decode String",
+   "difficulty": "medium",
+   "tags": [
+    "queue",
+    "recursion",
+    "stack",
+    "string"
+   ],
+   "pattern": "stack",
+   "companies": [
+    "amazon",
+    "google",
+    "goldman"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 394
+  },
+  {
+   "id": "decode-ways",
+   "title": "Decode Ways",
+   "difficulty": "medium",
+   "tags": [
+    "dynamic-programming",
+    "string"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "meta",
+    "amazon",
+    "uber"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 91
+  },
+  {
+   "id": "design-add-and-search-words-data-structure",
+   "title": "Design Add and Search Words Data Structure",
+   "difficulty": "medium",
+   "tags": [
+    "string",
+    "depth-first-search",
+    "design",
+    "trie"
+   ],
+   "pattern": "trie",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 211
+  },
+  {
+   "id": "detect-cycle-directed-graph",
+   "title": "Detect Cycle Directed Graph",
+   "difficulty": "medium",
+   "tags": [
+    "graph"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(V+E)",
+   "sc": "O(V)",
+   "leetid": null
+  },
+  {
+   "id": "detect-cycle-undirected-graph",
+   "title": "Detect Cycle Undirected Graph",
+   "difficulty": "medium",
+   "tags": [
+    "graph"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(V+E)",
+   "sc": "O(V)",
+   "leetid": null
+  },
+  {
+   "id": "edit-distance",
+   "title": "Edit Distance",
+   "difficulty": "hard",
+   "tags": [
+    "dynamic-programming",
+    "string"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(nm)",
+   "sc": "O(nm)",
+   "leetid": 72
+  },
+  {
+   "id": "employee-free-time",
+   "title": "Employee Free Time",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "sorting"
+   ],
+   "pattern": "sorting",
+   "companies": [
+    "airbnb",
+    "amazon",
+    "bloomberg",
+    "doordash",
+    "google",
+    "intuit",
+    "microsoft",
+    "uber"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 759
+  },
+  {
+   "id": "encode-and-decode-strings",
+   "title": "Encode and Decode Strings",
+   "difficulty": "medium",
+   "tags": [
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [],
+   "tc": "O(m)",
+   "sc": "O(m+n)",
+   "leetid": 271
+  },
+  {
+   "id": "find-k-closest-elements",
+   "title": "Find K Closest Elements",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "two-pointers",
+    "binary-search",
+    "sliding-window",
+    "sorting",
+    "heap-priority-queue"
+   ],
+   "pattern": "sliding-window",
+   "companies": [],
+   "tc": "O(log(n-k) + k)",
+   "sc": "O(1)",
+   "leetid": 658
+  },
+  {
+   "id": "find-median-from-data-stream",
+   "title": "Find Median from Data Stream",
+   "difficulty": "hard",
+   "tags": [
+    "heap",
+    "sorting",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(1)",
+   "sc": "O(1)",
+   "leetid": 295
+  },
+  {
+   "id": "find-minimum-in-rotated-sorted-array",
+   "title": "Find Minimum in Rotated Sorted Array",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search"
+   ],
+   "pattern": "binary-search",
+   "companies": [],
+   "tc": "O(logn)",
+   "sc": "O(1)",
+   "leetid": 153
+  },
+  {
+   "id": "find-peak-element",
+   "title": "Find Peak Element",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search"
+   ],
+   "pattern": "binary-search",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(log n)",
+   "sc": "O(1)",
+   "leetid": 162
+  },
+  {
+   "id": "find-the-celebrity",
+   "title": "Find the Celebrity",
+   "difficulty": "medium",
+   "tags": [
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "meta",
+    "linkedin",
+    "amazon",
+    "apple",
+    "google",
+    "microsoft",
+    "pinterest",
+    "uber"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 277
+  },
+  {
+   "id": "find-the-duplicate-number",
+   "title": "Find the Duplicate Number",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "adobe",
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "google",
+    "microsoft"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 287
+  },
+  {
+   "id": "first-missing-positive",
+   "title": "First Missing Positive",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "hash-table"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "adobe",
+    "amazon",
+    "apple",
+    "meta",
+    "google",
+    "microsoft"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 41
+  },
+  {
+   "id": "flatten-binary-tree-to-linked-list",
+   "title": "Flatten Binary Tree to Linked List",
+   "difficulty": "medium",
+   "tags": [
+    "binary-tree",
+    "depth-first-search",
+    "linked-list",
+    "tree"
+   ],
+   "pattern": "linked-list",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 114
+  },
+  {
+   "id": "gas-station",
+   "title": "Gas Station",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "greedy"
+   ],
+   "pattern": "greedy",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 134
+  },
+  {
+   "id": "generate-parentheses",
+   "title": "Generate Parentheses",
+   "difficulty": "medium",
+   "tags": [
+    "backtracking",
+    "dynamic-programming",
+    "string"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "adobe",
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "goldman",
+    "google",
+    "microsoft",
+    "uber"
+   ],
+   "tc": "O(4^n/n√n)",
+   "sc": "O(4^n/n√n)",
+   "leetid": 22
+  },
+  {
+   "id": "group-anagrams",
+   "title": "Group Anagrams",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table",
+    "string",
+    "sorting"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "meta",
+    "uber"
+   ],
+   "tc": "O(nm)",
+   "sc": "O(nm)",
+   "leetid": 49
+  },
+  {
+   "id": "group-shifted-strings",
+   "title": "Group Shifted Strings",
+   "difficulty": "medium",
+   "tags": [
+    "strings",
+    "hash-table"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 249
+  },
+  {
+   "id": "house-robber",
+   "title": "House Robber",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 198
+  },
+  {
+   "id": "house-robber-ii",
+   "title": "House Robber II",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 213
+  },
+  {
+   "id": "house-robber-iii",
+   "title": "House Robber III",
+   "difficulty": "medium",
+   "tags": [
+    "binary-tree",
+    "depth-first-search",
+    "dynamic-programming",
+    "tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 337
+  },
+  {
+   "id": "implement-trie-prefix-tree",
+   "title": "Implement Trie (Prefix Tree)",
+   "difficulty": "medium",
+   "tags": [
+    "hash-table",
+    "string",
+    "design",
+    "trie"
+   ],
+   "pattern": "trie",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 208
+  },
+  {
+   "id": "insert-delete-getrandom-o1",
+   "title": "Insert Delete GetRandom O1",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(1)",
+   "sc": "O(n)",
+   "leetid": 380
+  },
+  {
+   "id": "insert-interval",
+   "title": "Insert Interval",
+   "difficulty": "medium",
+   "tags": [
+    "array"
+   ],
+   "pattern": "array",
+   "companies": [
+    "uber",
+    "google",
+    "amazon"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 57
+  },
+  {
+   "id": "integer-to-english-words",
+   "title": "Integer to English Words",
+   "difficulty": "hard",
+   "tags": [
+    "math",
+    "string",
+    "recursion"
+   ],
+   "pattern": "divide",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(1)",
+   "sc": "O(1)",
+   "leetid": 273
+  },
+  {
+   "id": "invert-binary-tree",
+   "title": "Invert Binary Tree",
+   "difficulty": "easy",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "breadth-first-search",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 226
+  },
+  {
+   "id": "jump-game",
+   "title": "Jump Game",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming",
+    "greedy"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 55
+  },
+  {
+   "id": "k-closest-points-to-origin",
+   "title": "K Closest Points to Origin",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "math",
+    "divide-and-conquer",
+    "geometry",
+    "sorting",
+    "heap-priority-queue",
+    "quickselect"
+   ],
+   "pattern": "heap",
+   "companies": [
+    "meta",
+    "amazon",
+    "apple",
+    "flipkart"
+   ],
+   "tc": "O(nlogk)",
+   "sc": "O(k)",
+   "leetid": 1014
+  },
+  {
+   "id": "koko-eating-bananas",
+   "title": "Koko Eating Bananas",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search"
+   ],
+   "pattern": "binary-search",
+   "companies": [
+    "meta",
+    "atlassian"
+   ],
+   "tc": "O(logn)",
+   "sc": "O(1)",
+   "leetid": 875
+  },
+  {
+   "id": "kth-largest-element-in-an-array",
+   "title": "Kth Largest Element in an Array",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "divide-and-conquer",
+    "sorting",
+    "heap-priority-queue",
+    "quickselect"
+   ],
+   "pattern": "heap",
+   "companies": [],
+   "tc": "O(nlogk)",
+   "sc": "O(k)",
+   "leetid": 215
+  },
+  {
+   "id": "kth-smallest-element-in-a-bst",
+   "title": "Kth Smallest Element in a BST",
+   "difficulty": "medium",
+   "tags": [
+    "binary-tree",
+    "binary-search-tree",
+    "depth-first-search",
+    "tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "O(h+k)",
+   "sc": "O(h)",
+   "leetid": 230
+  },
+  {
+   "id": "kth-smallest-element-in-a-sorted-matrix",
+   "title": "Kth Smallest Element in a Sorted Matrix",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search"
+   ],
+   "pattern": "binary-search",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n+m)",
+   "sc": "O(1)",
+   "leetid": 378
+  },
+  {
+   "id": "largest-number",
+   "title": "Largest Number",
+   "difficulty": "medium",
+   "tags": [
+    "greedy",
+    "sorting",
+    "string"
+   ],
+   "pattern": "greedy",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 179
+  },
+  {
+   "id": "largest-rectangle-in-histogram",
+   "title": "Largest Rectangle in Histogram",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "stack"
+   ],
+   "pattern": "stack",
+   "companies": [
+    "meta",
+    "google",
+    "amazon",
+    "apple",
+    "goldman"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 84
+  },
+  {
+   "id": "least-number-of-unique-integers-after-k-removals",
+   "title": "Least Number of Unique Integers after K Removals",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table",
+    "greedy",
+    "sorting",
+    "counting"
+   ],
+   "pattern": "greedy",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 1604
+  },
+  {
+   "id": "letter-combinations-of-a-phone-number",
+   "title": "Letter Combinations of a Phone Number",
+   "difficulty": "medium",
+   "tags": [
+    "string",
+    "backtracking"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "adobe",
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "goldman",
+    "google",
+    "intuit",
+    "microsoft",
+    "oracle",
+    "twitter",
+    "uber"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 17
+  },
+  {
+   "id": "linked-list-cycle",
+   "title": "Linked List Cycle",
+   "difficulty": "easy",
+   "tags": [
+    "hash-table",
+    "linked-list",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "amazon",
+    "microsoft",
+    "sap",
+    "salesforce",
+    "adobe"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 141
+  },
+  {
+   "id": "linked-list-cycle-ii",
+   "title": "Linked List Cycle II",
+   "difficulty": "medium",
+   "tags": [
+    "linked-list",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 142
+  },
+  {
+   "id": "longest-common-subsequence",
+   "title": "Longest Common Subsequence",
+   "difficulty": "medium",
+   "tags": [
+    "string",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 1250
+  },
+  {
+   "id": "longest-consecutive-sequence",
+   "title": "Longest Consecutive Sequence",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "amazon",
+    "apple",
+    "meta",
+    "goldman",
+    "google",
+    "linkedin",
+    "microsoft",
+    "salesforce",
+    "uber"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 128
+  },
+  {
+   "id": "longest-cycle-in-graph",
+   "title": "Longest Cycle in Graph",
+   "difficulty": "hard",
+   "tags": [
+    "depth-first-search",
+    "graph",
+    "topological-sort"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(nm)",
+   "sc": "O(nm)",
+   "leetid": 2360
+  },
+  {
+   "id": "longest-increasing-path-in-a-matrix",
+   "title": "Longest Increasing Path in a Matrix",
+   "difficulty": "hard",
+   "tags": [
+    "depth-first-search",
+    "dynamic-programming",
+    "graph"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(4^mn)",
+   "sc": "O(mn)",
+   "leetid": 329
+  },
+  {
+   "id": "longest-increasing-subsequence",
+   "title": "Longest Increasing Subsequence",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search",
+    "dynamic-programming"
+   ],
+   "pattern": "binary-search",
+   "companies": [
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "google",
+    "microsoft",
+    "adobe"
+   ],
+   "tc": "O(nlogn)",
+   "sc": "O(n)",
+   "leetid": 300
+  },
+  {
+   "id": "longest-palindromic-substring",
+   "title": "Longest Palindromic Substring",
+   "difficulty": "medium",
+   "tags": [
+    "string",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "adobe",
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "google",
+    "linkedin",
+    "microsoft",
+    "oracle",
+    "salesforce"
+   ],
+   "tc": "O(n^2)",
+   "sc": "O(n^2)",
+   "leetid": 5
+  },
+  {
+   "id": "longest-repeating-character-replacement",
+   "title": "Longest Repeating Character Replacement",
+   "difficulty": "medium",
+   "tags": [
+    "hash-table",
+    "string",
+    "sliding-window"
+   ],
+   "pattern": "sliding-window",
+   "companies": [
+    "adobe",
+    "uber"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 424
+  },
+  {
+   "id": "longest-substring-with-at-least-k-repeating-characters",
+   "title": "Longest Substring with at least k repeating characters",
+   "difficulty": "medium",
+   "tags": [
+    "divide-and-conquer",
+    "hash-table",
+    "sliding-window",
+    "string"
+   ],
+   "pattern": "sliding-window",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(26)",
+   "leetid": 395
+  },
+  {
+   "id": "longest-substring-without-repeating-characters",
+   "title": "Longest Substring Without Repeating Characters",
+   "difficulty": "medium",
+   "tags": [
+    "hash-table",
+    "sliding-window",
+    "string"
+   ],
+   "pattern": "sliding-window",
+   "companies": [
+    "meta",
+    "flipkart",
+    "adobe",
+    "amazon",
+    "sap",
+    "walmart",
+    "oracle",
+    "google"
+   ],
+   "tc": "O(n)",
+   "sc": "O(26)",
+   "leetid": 3
+  },
+  {
+   "id": "longest-valid-parentheses",
+   "title": "Longest Valid Parentheses",
+   "difficulty": "hard",
+   "tags": [
+    "string",
+    "dynamic-programming",
+    "stack"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "google",
+    "amazon",
+    "intuit",
+    "goldman",
+    "walmart"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 32
+  },
+  {
+   "id": "lowest-common-ancestor-of-a-binary-search-tree",
+   "title": "Lowest Common Ancestor of a Binary Search Tree",
+   "difficulty": "medium",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "binary-search-tree",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 235
+  },
+  {
+   "id": "lowest-common-ancestor-of-a-binary-tree",
+   "title": "Lowest Common Ancestor of a Binary Tree",
+   "difficulty": "medium",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "adobe",
+    "amazon",
+    "meta",
+    "microsoft",
+    "google",
+    "atlassian"
+   ],
+   "tc": "O(n)",
+   "sc": "O(h)",
+   "leetid": 236
+  },
+  {
+   "id": "lru-cache",
+   "title": "LRU Cache",
+   "difficulty": "medium",
+   "tags": [
+    "hash-table",
+    "linked-list"
+   ],
+   "pattern": "linked-list",
+   "companies": [],
+   "tc": "O(1)",
+   "sc": "O(n)",
+   "leetid": 146
+  },
+  {
+   "id": "matching-pairs",
+   "title": "Matching Pairs",
+   "difficulty": "medium",
+   "tags": [
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": null
+  },
+  {
+   "id": "max-area-of-island",
+   "title": "Max Area of Island",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "depth-first-search",
+    "matrix"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(nm)",
+   "sc": "O(1)",
+   "leetid": 695
+  },
+  {
+   "id": "max-consecutive-ones-iii",
+   "title": "Max Consecutive Ones III",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search",
+    "sliding-window"
+   ],
+   "pattern": "sliding-window",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 1004
+  },
+  {
+   "id": "max-increase-to-keep-city-skyline",
+   "title": "Max Increase to Keep City Skyline",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "greedy"
+   ],
+   "pattern": "greedy",
+   "companies": [],
+   "tc": "O(n^2)",
+   "sc": "O(n)",
+   "leetid": 807
+  },
+  {
+   "id": "maximal-rectangle",
+   "title": "Maximal Rectangle",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "dynamic-programming",
+    "matrix",
+    "stack"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(nm)",
+   "sc": "O(m)",
+   "leetid": 85
+  },
+  {
+   "id": "maximal-square",
+   "title": "Maximal Square",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming",
+    "matrix"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "flipkart"
+   ],
+   "tc": "O(mn)",
+   "sc": "O(mn)",
+   "leetid": 221
+  },
+  {
+   "id": "maximum-depth-of-binary-tree",
+   "title": "Maximum Depth of Binary Tree",
+   "difficulty": "easy",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "breadth-first-search",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "meta",
+    "microsoft",
+    "walmart",
+    "adobe"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 104
+  },
+  {
+   "id": "maximum-frequency-stack",
+   "title": "Maximum Frequency Stack",
+   "difficulty": "hard",
+   "tags": [
+    "hash-table",
+    "heap",
+    "queue"
+   ],
+   "pattern": "heap",
+   "companies": [],
+   "tc": "O(logn)",
+   "sc": "O(n)",
+   "leetid": 895
+  },
+  {
+   "id": "maximum-product-subarray",
+   "title": "Maximum Product Subarray",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "google",
+    "linkedin",
+    "microsoft"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 152
+  },
+  {
+   "id": "maximum-subarray",
+   "title": "Maximum Subarray",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "divide-and-conquer",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "meta",
+    "paypal",
+    "linkedin",
+    "amazon",
+    "microsoft",
+    "google",
+    "bloomberg",
+    "apple",
+    "paypal",
+    "sap",
+    "goldman",
+    "oracle",
+    "nvidia",
+    "uber",
+    "salesforce",
+    "adobe"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 53
+  },
+  {
+   "id": "maximum-width-of-binary-tree",
+   "title": "Maximum Width of Binary Tree",
+   "difficulty": "medium",
+   "tags": [
+    "binary-tree",
+    "depth-first-search",
+    "tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "amazon",
+    "microsoft",
+    "flipkart"
+   ],
+   "tc": "O(h)",
+   "sc": "O(1)",
+   "leetid": 662
+  },
+  {
+   "id": "median-of-two-sorted-arrays",
+   "title": "Median of Two Sorted Arrays",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "binary-search",
+    "divide-and-conquer"
+   ],
+   "pattern": "binary-search",
+   "companies": [
+    "meta",
+    "intuit",
+    "goldman",
+    "amazon",
+    "adobe",
+    "apple",
+    "google",
+    "microsoft",
+    "linkedin",
+    "atlassian",
+    "vmware",
+    "paypal"
+   ],
+   "tc": "O(log(m+n))",
+   "sc": "O(1)",
+   "leetid": 4
+  },
+  {
+   "id": "meeting-rooms",
+   "title": "Meeting Rooms",
+   "difficulty": "easy",
+   "tags": [
+    "array",
+    "sorting"
+   ],
+   "pattern": "sorting",
+   "companies": [
+    "amazon",
+    "apple",
+    "flipkart",
+    "microsoft"
+   ],
+   "tc": "O(nlogn)",
+   "sc": "O(1)",
+   "leetid": null
+  },
+  {
+   "id": "meeting-rooms-ii",
+   "title": "Meeting Rooms II",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "greedy",
+    "sorting"
+   ],
+   "pattern": "greedy",
+   "companies": [
+    "meta",
+    "amazon",
+    "apple",
+    "atlassian",
+    "microsoft",
+    "google"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 253
+  },
+  {
+   "id": "meeting-rooms-iii",
+   "title": "Meeting Rooms III",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "hash-table",
+    "sorting",
+    "heap-priority-queue",
+    "simulation"
+   ],
+   "pattern": "heap",
+   "companies": [
+    "google"
+   ],
+   "tc": "O(mlogm + mn)",
+   "sc": "O(n)",
+   "leetid": 2479
+  },
+  {
+   "id": "merge-intervals",
+   "title": "Merge Intervals",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "sorting"
+   ],
+   "pattern": "sorting",
+   "companies": [
+    "amazon",
+    "google"
+   ],
+   "tc": "O(nlogn)",
+   "sc": "O(n)",
+   "leetid": 56
+  },
+  {
+   "id": "merge-k-sorted-lists",
+   "title": "Merge k Sorted Lists",
+   "difficulty": "hard",
+   "tags": [
+    "linked-list",
+    "divide-and-conquer",
+    "heap-priority-queue",
+    "merge-sort"
+   ],
+   "pattern": "heap",
+   "companies": [
+    "airbnb",
+    "meta",
+    "google",
+    "uber",
+    "linkedin",
+    "sap",
+    "microsoft",
+    "intuit",
+    "nutanix"
+   ],
+   "tc": "O(nlogk)",
+   "sc": "O(k)",
+   "leetid": 23
+  },
+  {
+   "id": "merge-two-sorted-lists",
+   "title": "Merge Two Sorted Lists",
+   "difficulty": "easy",
+   "tags": [
+    "linked-list",
+    "recursion"
+   ],
+   "pattern": "linked-list",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 21
+  },
+  {
+   "id": "min-cost-to-connect-all-points",
+   "title": "Min Cost to Connect All Points",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "graph"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(1)",
+   "sc": "O(1)",
+   "leetid": 1584
+  },
+  {
+   "id": "minimize-deviation-in-array",
+   "title": "Minimize Deviation in Array",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "greedy",
+    "heap"
+   ],
+   "pattern": "heap",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 1675
+  },
+  {
+   "id": "minimum-cost-for-tickets",
+   "title": "Minimum Cost for Tickets",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(N)",
+   "sc": "O(N)",
+   "leetid": 983
+  },
+  {
+   "id": "minimum-remove-to-make-valid-parentheses",
+   "title": "Minimum Remove to Make Valid Parentheses",
+   "difficulty": "medium",
+   "tags": [
+    "stack",
+    "string"
+   ],
+   "pattern": "stack",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 1249
+  },
+  {
+   "id": "minimum-size-subarray-sum",
+   "title": "Minimum Size Subarray Sum",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search",
+    "sliding-window",
+    "prefix-sum"
+   ],
+   "pattern": "sliding-window",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 209
+  },
+  {
+   "id": "minimum-sum-partition",
+   "title": "Minimum sum partition",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": null
+  },
+  {
+   "id": "minimum-window-substring",
+   "title": "Minimum Window Substring",
+   "difficulty": "hard",
+   "tags": [
+    "hash-table",
+    "sliding-window",
+    "string"
+   ],
+   "pattern": "sliding-window",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n+m)",
+   "sc": "O(n+m)",
+   "leetid": 76
+  },
+  {
+   "id": "missing-number",
+   "title": "Missing Number",
+   "difficulty": "easy",
+   "tags": [
+    "array",
+    "hash-table",
+    "math",
+    "binary-search",
+    "bit-manipulation",
+    "sorting"
+   ],
+   "pattern": "binary-search",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 268
+  },
+  {
+   "id": "multiply-strings",
+   "title": "Multiply Strings",
+   "difficulty": "medium",
+   "tags": [
+    "math",
+    "string",
+    "simulation"
+   ],
+   "pattern": "math",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(nm)",
+   "sc": "O(nm)",
+   "leetid": 43
+  },
+  {
+   "id": "next-permutation",
+   "title": "Next Permutation",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "meta",
+    "google",
+    "amazon",
+    "microsoft",
+    "bloomberg",
+    "adobe",
+    "flipkart",
+    "doordash",
+    "uber",
+    "goldman",
+    "apple",
+    "oracle"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 31
+  },
+  {
+   "id": "non-overlapping-intervals",
+   "title": "Non-overlapping Intervals",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming",
+    "greedy",
+    "sorting"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "amazon",
+    "oracle",
+    "meta"
+   ],
+   "tc": "O(nlogn)",
+   "sc": "O(1)",
+   "leetid": 435
+  },
+  {
+   "id": "number-of-1-bits",
+   "title": "Number of 1 Bits",
+   "difficulty": "easy",
+   "tags": [
+    "divide-and-conquer",
+    "bit-manipulation"
+   ],
+   "pattern": "bits",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 191
+  },
+  {
+   "id": "number-of-islands",
+   "title": "Number of Islands",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "depth-first-search",
+    "breadth-first-search",
+    "union-find",
+    "matrix"
+   ],
+   "pattern": "graph",
+   "companies": [
+    "google",
+    "meta",
+    "uber",
+    "flipkart",
+    "amazon",
+    "microsoft"
+   ],
+   "tc": "O(mn)",
+   "sc": "O(1)",
+   "leetid": 200
+  },
+  {
+   "id": "order-of-people-heights",
+   "title": "Order of People Heights",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "binary-tree",
+    "sorting"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "google",
+    "meta",
+    "flipkart",
+    "nvidia",
+    "nutanix"
+   ],
+   "tc": "O(n^2)",
+   "sc": "O(n)",
+   "leetid": null
+  },
+  {
+   "id": "pacific-atlantic-water-flow",
+   "title": "Pacific Atlantic Water Flow",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "depth-first-search",
+    "breadth-first-search",
+    "matrix"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(mn)",
+   "sc": "O(mn)",
+   "leetid": 417
+  },
+  {
+   "id": "palindrome-partitioning",
+   "title": "Palindrome Partitioning",
+   "difficulty": "hard",
+   "tags": [
+    "backtracking",
+    "dynamic-programming",
+    "string"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "adobe",
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "goldman",
+    "google",
+    "microsoft",
+    "oracle",
+    "twitter"
+   ],
+   "tc": "O(n2^n)",
+   "sc": "O(n^2)",
+   "leetid": 131
+  },
+  {
+   "id": "palindrome-partitioning-ii",
+   "title": "Palindrome Partitioning II",
+   "difficulty": "hard",
+   "tags": [
+    "dynamic-programming",
+    "string"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(n^2)",
+   "sc": "O(n^2)",
+   "leetid": 132
+  },
+  {
+   "id": "palindromic-substrings",
+   "title": "Palindromic Substrings",
+   "difficulty": "medium",
+   "tags": [
+    "two-pointers",
+    "string",
+    "dynamic-programming"
+   ],
+   "pattern": "two-pointers",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 647
+  },
+  {
+   "id": "partition-array-for-maximum-sum",
+   "title": "Partition Array for Maximum Sum",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(nk)",
+   "sc": "O(n)",
+   "leetid": 1043
+  },
+  {
+   "id": "partition-equal-subset-sum",
+   "title": "Partition Equal Subset Sum",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(n*sum)",
+   "sc": "O(sum)",
+   "leetid": 416
+  },
+  {
+   "id": "partition-labels",
+   "title": "Partition Labels",
+   "difficulty": "medium",
+   "tags": [
+    "hash-table",
+    "greedy",
+    "string"
+   ],
+   "pattern": "greedy",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 763
+  },
+  {
+   "id": "path-sum-ii",
+   "title": "Path Sum II",
+   "difficulty": "medium",
+   "tags": [
+    "backtracking",
+    "tree",
+    "depth-first-search",
+    "binary-tree"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "amazon"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 113
+  },
+  {
+   "id": "path-sum-iii",
+   "title": "Path Sum III",
+   "difficulty": "medium",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 437
+  },
+  {
+   "id": "perfect-squares",
+   "title": "Perfect Squares",
+   "difficulty": "medium",
+   "tags": [
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(n^2)",
+   "sc": "O(n)",
+   "leetid": 279
+  },
+  {
+   "id": "permutation-sequence",
+   "title": "Permutation Sequence",
+   "difficulty": "hard",
+   "tags": [
+    "recursion"
+   ],
+   "pattern": "divide",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 60
+  },
+  {
+   "id": "populating-next-right-pointers-in-each-node",
+   "title": "Populating Next Right Pointers in Each Node",
+   "difficulty": "medium",
+   "tags": [
+    "binary-tree",
+    "breadth-first-search",
+    "linked-list",
+    "tree"
+   ],
+   "pattern": "linked-list",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(h)",
+   "sc": "O(1)",
+   "leetid": 116
+  },
+  {
+   "id": "predict-the-winner",
+   "title": "Predict the Winner",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "dynamic-programming",
+    "recursion"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(n^2)",
+   "sc": "O(n)",
+   "leetid": 486
+  },
+  {
+   "id": "product-of-array-except-self",
+   "title": "Product of Array Except Self",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "prefix-sum"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "meta",
+    "amazon",
+    "microsoft",
+    "goldman",
+    "intuit"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 238
+  },
+  {
+   "id": "random-pick-with-weight",
+   "title": "Random Pick with Weight",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "math",
+    "binary-search",
+    "prefix-sum",
+    "randomized"
+   ],
+   "pattern": "binary-search",
+   "companies": [
+    "meta",
+    "google",
+    "linkedin",
+    "amazon",
+    "uber",
+    "apple",
+    "netflix",
+    "paypal",
+    "adobe",
+    "yelp",
+    "bloomberg"
+   ],
+   "tc": "O(log n)",
+   "sc": "O(n)",
+   "leetid": 912
+  },
+  {
+   "id": "reconstruct-itinerary",
+   "title": "Reconstruct Itinerary",
+   "difficulty": "hard",
+   "tags": [
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [],
+   "tc": "O(1)",
+   "sc": "O(V^2)",
+   "leetid": 332
+  },
+  {
+   "id": "recover-binary-search-tree",
+   "title": "Recover Binary Search Tree",
+   "difficulty": "medium",
+   "tags": [
+    "binary-search-tree",
+    "binary-tree",
+    "depth-first-search",
+    "tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 99
+  },
+  {
+   "id": "regular-expression-matching",
+   "title": "Regular Expression Matching",
+   "difficulty": "hard",
+   "tags": [
+    "string",
+    "dynamic-programming",
+    "recursion"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "meta",
+    "microsoft",
+    "goldman",
+    "uber",
+    "google",
+    "airbnb"
+   ],
+   "tc": "O(mn)",
+   "sc": "O(mn)",
+   "leetid": 10
+  },
+  {
+   "id": "remove-duplicate-letters",
+   "title": "Remove Duplicate Letters",
+   "difficulty": "medium",
+   "tags": [
+    "greedy",
+    "stack",
+    "string"
+   ],
+   "pattern": "stack",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 316
+  },
+  {
+   "id": "remove-duplicates-from-sorted-list-ii",
+   "title": "Remove Duplicates from Sorted List II",
+   "difficulty": "medium",
+   "tags": [
+    "linked-list"
+   ],
+   "pattern": "linked-list",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 82
+  },
+  {
+   "id": "remove-invalid-parentheses",
+   "title": "Remove Invalid Parentheses",
+   "difficulty": "hard",
+   "tags": [
+    "string",
+    "backtracking",
+    "breadth-first-search"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "meta",
+    "google"
+   ],
+   "tc": "O(2^n)",
+   "sc": "O(n2^n)",
+   "leetid": 301
+  },
+  {
+   "id": "remove-k-digits",
+   "title": "Remove K Digits",
+   "difficulty": "medium",
+   "tags": [
+    "greedy",
+    "string",
+    "stack"
+   ],
+   "pattern": "stack",
+   "companies": [],
+   "tc": "O(n+k)",
+   "sc": "O(n)",
+   "leetid": 402
+  },
+  {
+   "id": "remove-nth-node-from-end-of-list",
+   "title": "Remove Nth Node From End of List",
+   "difficulty": "medium",
+   "tags": [
+    "linked-list"
+   ],
+   "pattern": "linked-list",
+   "companies": [
+    "amazon",
+    "google",
+    "meta",
+    "expedia",
+    "walmart",
+    "microsoft"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 19
+  },
+  {
+   "id": "reorder-list",
+   "title": "Reorder List",
+   "difficulty": "medium",
+   "tags": [
+    "linked-list",
+    "recursion",
+    "stack",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "google"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 143
+  },
+  {
+   "id": "replace-words",
+   "title": "Replace Words",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table",
+    "string",
+    "trie"
+   ],
+   "pattern": "trie",
+   "companies": [],
+   "tc": "O(nm)",
+   "sc": "O(d)",
+   "leetid": 648
+  },
+  {
+   "id": "restore-ip-addresses",
+   "title": "Restore IP Addresses",
+   "difficulty": "medium",
+   "tags": [
+    "backtracking",
+    "string"
+   ],
+   "pattern": "backtracking",
+   "companies": [],
+   "tc": "O(n^3)",
+   "sc": "O(1)",
+   "leetid": 93
+  },
+  {
+   "id": "reverse-bits",
+   "title": "Reverse Bits",
+   "difficulty": "easy",
+   "tags": [
+    "divide-and-conquer",
+    "bit-manipulation"
+   ],
+   "pattern": "bits",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 190
+  },
+  {
+   "id": "reverse-linked-list",
+   "title": "Reverse Linked List",
+   "difficulty": "easy",
+   "tags": [
+    "linked-list",
+    "recursion"
+   ],
+   "pattern": "linked-list",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 206
+  },
+  {
+   "id": "reverse-linked-list-ii",
+   "title": "Reverse Linked List II",
+   "difficulty": "medium",
+   "tags": [
+    "linked-list"
+   ],
+   "pattern": "linked-list",
+   "companies": [
+    "meta",
+    "uber"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 92
+  },
+  {
+   "id": "reverse-nodes-in-k-group",
+   "title": "Reverse Nodes in k-Group",
+   "difficulty": "hard",
+   "tags": [
+    "linked-list",
+    "recursion"
+   ],
+   "pattern": "linked-list",
+   "companies": [
+    "amazon",
+    "apple",
+    "meta",
+    "google",
+    "microsoft",
+    "oracle"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 25
+  },
+  {
+   "id": "rotate-array",
+   "title": "Rotate Array",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "google",
+    "apple",
+    "amazon",
+    "microsoft",
+    "meta",
+    "bloomberg",
+    "oracle",
+    "adobe",
+    "uber"
+   ],
+   "tc": "O(logn)",
+   "sc": "O(1)",
+   "leetid": 189
+  },
+  {
+   "id": "rotate-image",
+   "title": "Rotate Image",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "math",
+    "matrix"
+   ],
+   "pattern": "matrix",
+   "companies": [
+    "intuit",
+    "google",
+    "adobe",
+    "microsoft"
+   ],
+   "tc": "O(n^2)",
+   "sc": "O(1)",
+   "leetid": 48
+  },
+  {
+   "id": "rotate-list",
+   "title": "Rotate List",
+   "difficulty": "medium",
+   "tags": [
+    "linked-list"
+   ],
+   "pattern": "linked-list",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 61
+  },
+  {
+   "id": "rotational-cipher",
+   "title": "Rotational Cipher",
+   "difficulty": "medium",
+   "tags": [
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": null
+  },
+  {
+   "id": "rotting-oranges",
+   "title": "Rotting Oranges",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "breadth-first-search",
+    "matrix"
+   ],
+   "pattern": "graph",
+   "companies": [
+    "amazon"
+   ],
+   "tc": "O(mn)",
+   "sc": "O(mn)",
+   "leetid": 1036
+  },
+  {
+   "id": "russian-doll-envelopes",
+   "title": "Russian Doll Envelopes",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "binary-search",
+    "dynamic-programming",
+    "sorting"
+   ],
+   "pattern": "binary-search",
+   "companies": [],
+   "tc": "O(nlogn)",
+   "sc": "O(n)",
+   "leetid": 354
+  },
+  {
+   "id": "same-tree",
+   "title": "Same Tree",
+   "difficulty": "easy",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "breadth-first-search",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 100
+  },
+  {
+   "id": "score-of-parentheses",
+   "title": "Score of Parentheses",
+   "difficulty": "medium",
+   "tags": [
+    "stack",
+    "string"
+   ],
+   "pattern": "stack",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 856
+  },
+  {
+   "id": "scramble-string",
+   "title": "Scramble String",
+   "difficulty": "hard",
+   "tags": [
+    "dynamic-programming",
+    "string"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(2^n)",
+   "sc": "O(m+n)",
+   "leetid": 87
+  },
+  {
+   "id": "search-a-2d-matrix",
+   "title": "Search a 2D Matrix",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search",
+    "matrix"
+   ],
+   "pattern": "binary-search",
+   "companies": [],
+   "tc": "O(mn)",
+   "sc": "O(1)",
+   "leetid": 74
+  },
+  {
+   "id": "search-in-rotated-sorted-array",
+   "title": "Search in Rotated Sorted Array",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "meta",
+    "google",
+    "amazon",
+    "adobe",
+    "vmware"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 33
+  },
+  {
+   "id": "search-in-rotated-sorted-array-ii",
+   "title": "Search in Rotated Sorted Array II",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "binary-search"
+   ],
+   "pattern": "binary-search",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 81
+  },
+  {
+   "id": "search-suggestions-system",
+   "title": "Search Suggestions System",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "string",
+    "trie"
+   ],
+   "pattern": "trie",
+   "companies": [],
+   "tc": "O(ns)",
+   "sc": "O(1)",
+   "leetid": 1268
+  },
+  {
+   "id": "serialize-and-deserialize-binary-tree",
+   "title": "Serialize and Deserialize Binary Tree",
+   "difficulty": "hard",
+   "tags": [
+    "string",
+    "tree",
+    "depth-first-search",
+    "breadth-first-search",
+    "design",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "meta",
+    "google",
+    "linkedin",
+    "uber"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 297
+  },
+  {
+   "id": "set-intersection-size-at-least-two",
+   "title": "Set Intersection Size At Least Two",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "greedy",
+    "sorting"
+   ],
+   "pattern": "greedy",
+   "companies": [],
+   "tc": "O(nlogn)",
+   "sc": "O(1)",
+   "leetid": 757
+  },
+  {
+   "id": "set-matrix-zeroes",
+   "title": "Set Matrix Zeroes",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table",
+    "matrix"
+   ],
+   "pattern": "matrix",
+   "companies": [
+    "adobe",
+    "amazon",
+    "apple",
+    "bloomberg",
+    "meta",
+    "microsoft",
+    "oracle",
+    "google",
+    "goldman"
+   ],
+   "tc": "O(n^2)",
+   "sc": "O(1)",
+   "leetid": 73
+  },
+  {
+   "id": "shortest-path-in-binary-matrix",
+   "title": "Shortest Path in Binary Matrix",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "breadth-first-search",
+    "matrix"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(1)",
+   "sc": "O(1)",
+   "leetid": 1091
+  },
+  {
+   "id": "simplify-path",
+   "title": "Simplify Path",
+   "difficulty": "medium",
+   "tags": [
+    "string",
+    "stack"
+   ],
+   "pattern": "stack",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 71
+  },
+  {
+   "id": "single-number-ii",
+   "title": "Single Number II",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "bit-manipulation"
+   ],
+   "pattern": "bits",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 137
+  },
+  {
+   "id": "sliding-window-maximum",
+   "title": "Sliding Window Maximum",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "heap",
+    "queue",
+    "sliding-window"
+   ],
+   "pattern": "sliding-window",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(k)",
+   "leetid": 239
+  },
+  {
+   "id": "sort-colors",
+   "title": "Sort Colors",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "sorting",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "meta",
+    "microsoft"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 75
+  },
+  {
+   "id": "sort-list",
+   "title": "Sort List",
+   "difficulty": "medium",
+   "tags": [
+    "divide-and-conquer",
+    "linked-list",
+    "sorting",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [],
+   "tc": "O(nlogn)",
+   "sc": "O(1)",
+   "leetid": 148
+  },
+  {
+   "id": "spiral-matrix",
+   "title": "Spiral Matrix",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "matrix",
+    "simulation"
+   ],
+   "pattern": "matrix",
+   "companies": [
+    "apple",
+    "oracle",
+    "salesforce",
+    "amazon",
+    "adobe",
+    "walmart",
+    "sap",
+    "microsoft"
+   ],
+   "tc": "O(mn)",
+   "sc": "O(mn)",
+   "leetid": 54
+  },
+  {
+   "id": "split-array-largest-sum",
+   "title": "Split Array Largest Sum",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "dynamic-programming",
+    "greedy"
+   ],
+   "pattern": "dp",
+   "companies": [],
+   "tc": "O(n^2m)",
+   "sc": "O(nm)",
+   "leetid": 410
+  },
+  {
+   "id": "string-to-integer-atoi",
+   "title": "String to Integer Atoi",
+   "difficulty": "medium",
+   "tags": [
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 8
+  },
+  {
+   "id": "subarray-sum-equals-k",
+   "title": "Subarray Sum Equals K",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "meta",
+    "vmware",
+    "google",
+    "microsoft",
+    "amazon",
+    "bloomberg",
+    "goldman",
+    "apple",
+    "oracle",
+    "adobe",
+    "uber",
+    "paypal",
+    "flipkart"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 560
+  },
+  {
+   "id": "subsets",
+   "title": "Subsets",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "backtracking"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "adobe",
+    "amazon",
+    "bloomberg",
+    "meta",
+    "goldman",
+    "google",
+    "twitter"
+   ],
+   "tc": "O(n2^n)",
+   "sc": "O(n)",
+   "leetid": 78
+  },
+  {
+   "id": "subtree-of-another-tree",
+   "title": "Subtree of Another Tree",
+   "difficulty": "easy",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "string-matching",
+    "binary-tree",
+    "hash-function"
+   ],
+   "pattern": "tree",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 572
+  },
+  {
+   "id": "sum-of-two-integers",
+   "title": "Sum of Two Integers",
+   "difficulty": "medium",
+   "tags": [
+    "math",
+    "bit-manipulation"
+   ],
+   "pattern": "bits",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 371
+  },
+  {
+   "id": "super-egg-drop",
+   "title": "Super Egg Drop",
+   "difficulty": "hard",
+   "tags": [
+    "binary-search",
+    "dynamic-programming"
+   ],
+   "pattern": "binary-search",
+   "companies": [],
+   "tc": "O(KlogN)",
+   "sc": "O(NK)",
+   "leetid": 887
+  },
+  {
+   "id": "surrounded-regions",
+   "title": "Surrounded Regions",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "depth-first-search",
+    "breadth-first-search",
+    "union-find",
+    "matrix"
+   ],
+   "pattern": "graph",
+   "companies": [
+    "google",
+    "microsoft"
+   ],
+   "tc": "O(mn)",
+   "sc": "O(mn)",
+   "leetid": 130
+  },
+  {
+   "id": "swap-nodes-in-pairs",
+   "title": "Swap Nodes in Pairs",
+   "difficulty": "medium",
+   "tags": [
+    "linked-list",
+    "recursion"
+   ],
+   "pattern": "linked-list",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 24
+  },
+  {
+   "id": "task-scheduler",
+   "title": "Task Scheduler",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "greedy",
+    "hash-table"
+   ],
+   "pattern": "greedy",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 621
+  },
+  {
+   "id": "text-justification",
+   "title": "Text Justification",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(nm)",
+   "sc": "O(n)",
+   "leetid": 68
+  },
+  {
+   "id": "the-skyline-problem",
+   "title": "The Skyline Problem",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "divide-and-conquer",
+    "heap"
+   ],
+   "pattern": "heap",
+   "companies": [],
+   "tc": "O(nlogn)",
+   "sc": "O(n)",
+   "leetid": 218
+  },
+  {
+   "id": "top-k-frequent-elements",
+   "title": "Top K Frequent Elements",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table",
+    "divide-and-conquer",
+    "sorting",
+    "heap-priority-queue",
+    "bucket-sort",
+    "counting",
+    "quickselect"
+   ],
+   "pattern": "heap",
+   "companies": [
+    "atlassian",
+    "meta",
+    "google",
+    "apple",
+    "amazon",
+    "oracle",
+    "microsoft",
+    "bloomberg",
+    "walmart",
+    "goldman",
+    "uber",
+    "nvidia",
+    "adobe",
+    "intuit",
+    "salesforce"
+   ],
+   "tc": "O(klogk)",
+   "sc": "O(k)",
+   "leetid": 347
+  },
+  {
+   "id": "trapping-rain-water",
+   "title": "Trapping Rain Water",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "stack",
+    "two-pointers"
+   ],
+   "pattern": "two-pointers",
+   "companies": [
+    "meta",
+    "google",
+    "amazon",
+    "adobe",
+    "microsoft"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 42
+  },
+  {
+   "id": "two-sum",
+   "title": "Two Sum",
+   "difficulty": "easy",
+   "tags": [
+    "array",
+    "hash-table"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "meta",
+    "oracle",
+    "sap",
+    "intuit",
+    "microsoft"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 1
+  },
+  {
+   "id": "unique-paths",
+   "title": "Unique Paths",
+   "difficulty": "medium",
+   "tags": [
+    "math",
+    "dynamic-programming",
+    "combinatorics"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "amazon",
+    "atlassian",
+    "google",
+    "microsoft",
+    "sap",
+    "uber",
+    "adobe"
+   ],
+   "tc": "O(mn)",
+   "sc": "O(mn)",
+   "leetid": 62
+  },
+  {
+   "id": "valid-anagram",
+   "title": "Valid Anagram",
+   "difficulty": "easy",
+   "tags": [
+    "hash-table",
+    "string",
+    "sorting"
+   ],
+   "pattern": "hashing",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 242
+  },
+  {
+   "id": "valid-number",
+   "title": "Valid Number",
+   "difficulty": "hard",
+   "tags": [
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n)",
+   "sc": "O(1)",
+   "leetid": 65
+  },
+  {
+   "id": "valid-palindrome",
+   "title": "Valid Palindrome",
+   "difficulty": "easy",
+   "tags": [
+    "two-pointers",
+    "string"
+   ],
+   "pattern": "two-pointers",
+   "companies": [],
+   "tc": "",
+   "sc": "",
+   "leetid": 125
+  },
+  {
+   "id": "valid-parentheses",
+   "title": "Valid Parentheses",
+   "difficulty": "easy",
+   "tags": [
+    "string",
+    "stack"
+   ],
+   "pattern": "stack",
+   "companies": [
+    "oracle",
+    "microsoft",
+    "amazon",
+    "intuit"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 20
+  },
+  {
+   "id": "valid-sudoku",
+   "title": "Valid Sudoku",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "hash-table",
+    "matrix"
+   ],
+   "pattern": "matrix",
+   "companies": [],
+   "tc": "O(81)",
+   "sc": "O(81)",
+   "leetid": 36
+  },
+  {
+   "id": "validate-binary-search-tree",
+   "title": "Validate Binary Search Tree",
+   "difficulty": "medium",
+   "tags": [
+    "tree",
+    "depth-first-search",
+    "binary-search-tree",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "meta",
+    "amazon",
+    "flipkart",
+    "goldman",
+    "linkedin",
+    "walmart",
+    "salesforce",
+    "paypal"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 98
+  },
+  {
+   "id": "vertical-order-traversal-of-a-binary-tree",
+   "title": "Vertical Order Traversal of a Binary Tree",
+   "difficulty": "hard",
+   "tags": [
+    "hash-table",
+    "tree",
+    "depth-first-search",
+    "breadth-first-search",
+    "sorting",
+    "binary-tree"
+   ],
+   "pattern": "tree",
+   "companies": [
+    "meta",
+    "google"
+   ],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 1029
+  },
+  {
+   "id": "where-will-the-ball-fall",
+   "title": "Where Will the Ball Fall",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "depth-first-search",
+    "dynamic-programming"
+   ],
+   "pattern": "graph",
+   "companies": [],
+   "tc": "O(nm)",
+   "sc": "O(m)",
+   "leetid": 1706
+  },
+  {
+   "id": "wildcard-matching",
+   "title": "Wildcard Matching",
+   "difficulty": "hard",
+   "tags": [
+    "dynamic-programming",
+    "greedy",
+    "string"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(n+m)",
+   "sc": "O(m)",
+   "leetid": 44
+  },
+  {
+   "id": "word-break",
+   "title": "Word Break",
+   "difficulty": "medium",
+   "tags": [
+    "string",
+    "dynamic-programming"
+   ],
+   "pattern": "dp",
+   "companies": [
+    "meta",
+    "apple",
+    "microsoft",
+    "amazon",
+    "intuit",
+    "salesforce",
+    "expedia",
+    "walmart"
+   ],
+   "tc": "O(n^2)",
+   "sc": "O(n)",
+   "leetid": 139
+  },
+  {
+   "id": "word-break-ii",
+   "title": "Word Break II",
+   "difficulty": "hard",
+   "tags": [
+    "backtracking",
+    "dynamic-programming",
+    "hash-table",
+    "string"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "meta"
+   ],
+   "tc": "O(2^n)",
+   "sc": "O(n)",
+   "leetid": 140
+  },
+  {
+   "id": "word-ladder",
+   "title": "Word Ladder",
+   "difficulty": "hard",
+   "tags": [
+    "hash-table",
+    "string"
+   ],
+   "pattern": "hashing",
+   "companies": [
+    "linkedin",
+    "meta"
+   ],
+   "tc": "O(m^2n)",
+   "sc": "O(m^2n)",
+   "leetid": 127
+  },
+  {
+   "id": "word-search",
+   "title": "Word Search",
+   "difficulty": "medium",
+   "tags": [
+    "array",
+    "backtracking",
+    "string"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "adobe",
+    "amazon",
+    "apple",
+    "atlassian",
+    "bloomberg",
+    "meta",
+    "goldman",
+    "google",
+    "microsoft",
+    "oracle",
+    "twitter",
+    "walmart",
+    "salesforce"
+   ],
+   "tc": "O(nmw)",
+   "sc": "O(n)",
+   "leetid": 79
+  },
+  {
+   "id": "word-search-ii",
+   "title": "Word Search II",
+   "difficulty": "hard",
+   "tags": [
+    "array",
+    "backtracking",
+    "string",
+    "trie"
+   ],
+   "pattern": "backtracking",
+   "companies": [
+    "google",
+    "walmart"
+   ],
+   "tc": "O(nm)",
+   "sc": "O(w)",
+   "leetid": 212
+  },
+  {
+   "id": "zigzag-conversion",
+   "title": "Zigzag Conversion",
+   "difficulty": "medium",
+   "tags": [
+    "string"
+   ],
+   "pattern": "string",
+   "companies": [],
+   "tc": "O(n)",
+   "sc": "O(n)",
+   "leetid": 6
+  }
+ ],
+ "sets": {
+  "blind-75": [
+   "two-sum",
+   "best-time-to-buy-and-sell-stock",
+   "contains-duplicate",
+   "product-of-array-except-self",
+   "maximum-subarray",
+   "maximum-product-subarray",
+   "find-minimum-in-rotated-sorted-array",
+   "search-in-rotated-sorted-array",
+   "3sum",
+   "container-with-most-water",
+   "sum-of-two-integers",
+   "number-of-1-bits",
+   "counting-bits",
+   "missing-number",
+   "reverse-bits",
+   "climbing-stairs",
+   "coin-change",
+   "longest-increasing-subsequence",
+   "longest-common-subsequence",
+   "word-break",
+   "combination-sum",
+   "house-robber",
+   "house-robber-ii",
+   "decode-ways",
+   "unique-paths",
+   "jump-game",
+   "reverse-linked-list",
+   "linked-list-cycle",
+   "merge-two-sorted-lists",
+   "merge-k-sorted-lists",
+   "remove-nth-node-from-end-of-list",
+   "reorder-list",
+   "invert-binary-tree",
+   "maximum-depth-of-binary-tree",
+   "same-tree",
+   "subtree-of-another-tree",
+   "lowest-common-ancestor-of-a-binary-search-tree",
+   "binary-tree-level-order-traversal",
+   "validate-binary-search-tree",
+   "kth-smallest-element-in-a-bst",
+   "construct-binary-tree-from-preorder-and-inorder-traversal",
+   "binary-tree-maximum-path-sum",
+   "serialize-and-deserialize-binary-tree",
+   "implement-trie-prefix-tree",
+   "design-add-and-search-words-data-structure",
+   "word-search-ii",
+   "top-k-frequent-elements",
+   "find-median-from-data-stream",
+   "clone-graph",
+   "course-schedule",
+   "pacific-atlantic-water-flow",
+   "number-of-islands",
+   "longest-consecutive-sequence",
+   "alien-dictionary",
+   "insert-interval",
+   "merge-intervals",
+   "non-overlapping-intervals",
+   "meeting-rooms",
+   "meeting-rooms-ii",
+   "longest-substring-without-repeating-characters",
+   "longest-repeating-character-replacement",
+   "minimum-window-substring",
+   "valid-anagram",
+   "group-anagrams",
+   "valid-parentheses",
+   "valid-palindrome",
+   "longest-palindromic-substring",
+   "palindromic-substrings",
+   "encode-and-decode-strings",
+   "word-search",
+   "house-robber-iii",
+   "set-matrix-zeroes",
+   "spiral-matrix",
+   "rotate-image",
+   "longest-increasing-path-in-a-matrix"
+  ]
+ },
+ "featured": {
+  "id": "minimum-window-substring",
+  "statement": "Given two strings `s` and `t` of lengths `m` and `n` respectively, \nreturn the minimum window substring of `s` such that every character in `t` (including duplicates) is included in the window. \nIf there is no such substring, return the empty string `\"\"`.\n\n**A substring is a contiguous sequence of characters within the string**.",
+  "explanation": "The question asks us to return the minimum window from the string `S` which has all the characters of the string `T`. \nLet us call a window desirable if it has all the characters from `T`.\n\nWe can use a simple sliding window approach to solve this problem.\nIn any sliding window based problem we have two pointers. One `right` pointer whose job is to expand the current window, \nand then we have the `left` pointer whose job is to contract a given window. \nAt any point in time only one of these pointers move and the other one remains fixed.\n\nThe solution is pretty intuitive. We keep expanding the window by moving the right pointer. \nWhen the window has all the desired characters, we contract (if possible) and save the smallest window till now.\n\nThe answer is the smallest desirable window.",
+  "examples": [
+   {
+    "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+    "output": "\"BANC\"",
+    "explanation": "The minimum window substring \"BANC\" includes 'A', 'B', and 'C' from string t."
+   },
+   {
+    "input": "s = \"a\", t = \"a\"",
+    "output": "\"a\"",
+    "explanation": "The entire string s is the minimum window."
+   },
+   {
+    "input": "s = \"a\", t = \"aa\"",
+    "output": "\"\"",
+    "explanation": "Both 'a's from t must be included in the window.\nSince the largest window of s only has one 'a', return empty string."
+   }
+  ],
+  "code": {
+   "py": {
+    "label": "Python",
+    "src": "class Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        tmap, smap = [0]*256, [0]*256\n        requiredChars, foundChars = 0, 0\n        left, right, minlength, start, end = 0, 0, -1, 0, 0\n        for c in t:\n            if tmap[ord(c)] == 0:\n                requiredChars += 1\n            tmap[ord(c)]+=1\n        while right < len(s):\n            c = ord(s[right])\n            smap[c]+=1\n            if tmap[c] > 0 and tmap[c] == smap[c]:\n                foundChars += 1\n            while left <= right and foundChars == requiredChars:\n                c = ord(s[left])\n                if minlength == -1 or minlength > right - left + 1:\n                    minlength, start, end = right-left+1, left, right\n                smap[c]-=1\n                if tmap[c] > 0 and tmap[c] > smap[c]:\n                    foundChars-=1\n                left += 1\n            right += 1\n        return \"\" if minlength == -1 else s[start:end+1]"
+   },
+   "java": {
+    "label": "Java",
+    "src": "class Solution {\n    public String minWindow(String s, String t) {\n        int[] smap = new int[256];\n        int[] tmap = new int[256];\n        int requiredChars = 0;\n        char c;\n        for(int i=0; i<t.length(); i++) {\n            c = t.charAt(i);\n            if (tmap[c] == 0) requiredChars++;\n            tmap[c]++;\n        }\n        int left = 0, right = 0;\n        int foundChars = 0;\n        int start = 0, end = 0, minlength = -1;\n        while(right < s.length()) {\n            c = s.charAt(right);\n            smap[c]++;\n            if (tmap[c] > 0 && tmap[c] == smap[c]) {\n                foundChars++;\n            }\n            while(left <= right && foundChars == requiredChars) {\n                c = s.charAt(left);\n                if (minlength == -1 || minlength > right - left + 1) {\n                    minlength = right - left + 1;\n                    start = left;\n                    end = right;\n                }\n                smap[c]--;\n                if (tmap[c] > 0 && tmap[c] > smap[c]) {\n                    foundChars--;\n                }\n                left++;\n            }\n\n            right++;\n        }\n\n        return minlength == -1 ? \"\" : s.substring(start, end+1);\n    }\n}"
+   },
+   "cpp": {
+    "label": "C++",
+    "src": "class Solution {\npublic:\n    string minWindow(string s, string t) {\n        int tmap[256] = {0}, smap[256] = {0};\n        int requiredChars = 0, foundChars = 0;\n        int left = 0, right = 0, minlength = -1, start = 0, end=0;\n        char c;\n        for(int i=0; i<t.length(); i++) {\n            char c = t[i];\n            if (tmap[c] == 0) requiredChars++;\n            tmap[c]++;\n        }\n        while(right < s.length()) {\n            c = s[right];\n            smap[c]++;\n            if (tmap[c] > 0 && tmap[c] == smap[c]) {\n                foundChars++;\n            }\n            while(left <= right && foundChars == requiredChars) {\n                c = s[left];\n                if (minlength == -1 || minlength > right - left + 1) {\n                    minlength = right - left + 1;\n                    start = left;\n                    end = right;\n                }\n                smap[c]--;\n                if (tmap[c] > 0 && tmap[c] > smap[c]) {\n                    foundChars--;\n                }\n                left++;\n            }\n\n            right++;\n        }\n        return minlength == -1 ? \"\" : s.substr(start, minlength);\n    }\n};"
+   },
+   "c": {
+    "label": "C",
+    "src": "char* minWindow(char* s, char* t) {\n    int i    = 0;\n    int j    = 0;\n    int tlen = strlen(t);\n    int slen = strlen(s);\n    int counts[256] = { 0 };\n    int win[2] = { 0, INT_MAX };\n\n    for (int i = 0; i < tlen; i++) {\n        counts[t[i]]++;\n    }\n    while (j < slen) {\n        if (counts[s[j]] > 0) {\n            tlen--;\n        }\n        counts[s[j]]--;\n        j++;\n        while (tlen == 0) {\n            if (j - i < win[1] - win[0]) {\n                win[0] = i; win[1] = j;\n            }\n            counts[s[i]]++;\n            if (counts[s[i]] > 0) {\n                tlen++;\n            }\n            i++;\n        }\n    }\n    return (win[1] != INT_MAX) \n           ? strndup(&s[win[0]], win[1] - win[0]) \n           : \"\";\n}"
+   },
+   "kt": {
+    "label": "Kotlin",
+    "src": "class Solution {\n    fun minWindow(s: String, t: String): String {\n        if (s.length < t.length) return \"\"\n\n        val tmap = IntArray(128)\n        val smap = IntArray(128)\n\n        for (c in t) {\n            tmap[c.code]++\n        }\n\n        var left = 0\n        var right = 0\n        var minLen = Int.MAX_VALUE\n        var minStart = 0\n        var formed = 0\n        val required = t.count { it.isLetterOrDigit() || it.isWhitespace() || true }.let {\n            tmap.count { it > 0 }\n        }\n\n        while (right < s.length) {\n            val rc = s[right].code\n            smap[rc]++\n            if (tmap[rc] > 0 && smap[rc] == tmap[rc]) {\n                formed++\n            }\n\n            while (formed == required) {\n                if (right - left + 1 < minLen) {\n                    minLen = right - left + 1\n                    minStart = left\n                }\n\n                val lc = s[left].code\n                smap[lc]--\n                if (tmap[lc] > 0 && smap[lc] < tmap[lc]) {\n                    formed--\n                }\n                left++\n            }\n\n            right++\n        }\n\n        return if (minLen == Int.MAX_VALUE) \"\" else s.substring(minStart, minStart + minLen)\n    }\n}\n"
+   }
+  }
+ }
+}
