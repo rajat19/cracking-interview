@@ -213,15 +213,24 @@ export function DocsLayout({ title, description, category, topics, children }: D
       ? Math.round((completedCount / topicsWithProgress.length) * 100)
       : 0;
 
-  // Below lg the list is a drawer: Escape closes it, and opening it moves focus inside
-  // (it turns visible at once on open; visibility only waits for the slide on close).
+  // Below lg the list is a drawer: Escape closes it, opening it moves focus inside (it turns
+  // visible at once on open; visibility only waits for the slide on close), and closing it
+  // gives focus back to whatever opened it: the Problems button or a topic/company chip.
+  const openRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!sidebarOpen) return;
+    const active = document.activeElement;
+    // Safari doesn't focus a clicked button, so fall back to the Problems button.
+    const opener =
+      active instanceof HTMLElement && active !== document.body ? active : openRef.current;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSidebarOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
   }, [sidebarOpen]);
 
   const home = hasProblemSets(category) ? (
@@ -235,6 +244,7 @@ export function DocsLayout({ title, description, category, topics, children }: D
       <div className="lg:grid lg:h-[calc(100dvh-var(--masthead-h))] lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
         <div className="sticky top-(--masthead-h) z-30 flex items-center gap-3 border-b border-hairline bg-bg/85 px-4 py-2 backdrop-blur-md lg:hidden">
           <Button
+            ref={openRef}
             variant="outline"
             size="sm"
             onClick={() => setSidebarOpen(true)}
