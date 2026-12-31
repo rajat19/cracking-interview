@@ -1,5 +1,6 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SearchFilter from '@/components/filters/SearchFilter';
 import DifficultyFilter from '@/components/filters/DifficultyFilter';
@@ -7,7 +8,6 @@ import DropdownFilter from '@/components/filters/DropdownFilter';
 import { ITopicDifficulty } from '@/types/topic';
 
 interface FiltersControlsProps {
-  variant: 'mobile' | 'desktop';
   searchQuery: string;
   onChangeSearch: (value: string) => void;
   difficultyFilter: ITopicDifficulty;
@@ -22,7 +22,6 @@ interface FiltersControlsProps {
 }
 
 const FiltersControls = ({
-  variant,
   searchQuery,
   onChangeSearch,
   difficultyFilter,
@@ -34,43 +33,31 @@ const FiltersControls = ({
   onChangeTopic,
   onChangeCompany,
   onClear,
-}: FiltersControlsProps) => {
-  const containerClass =
-    variant === 'mobile'
-      ? 'p-3 border-b border-border space-y-2'
-      : 'p-3 lg:p-4 border-b border-border space-y-2 lg:space-y-3';
-
-  return (
-    <div className={containerClass}>
-      <SearchFilter searchQuery={searchQuery} onChangeSearch={onChangeSearch} />
-      <DifficultyFilter
-        difficultyFilter={difficultyFilter}
-        onChangeDifficulty={onChangeDifficulty}
-        variant={variant}
+}: FiltersControlsProps) => (
+  <div className="space-y-2 border-b border-hairline p-4">
+    <SearchFilter searchQuery={searchQuery} onChangeSearch={onChangeSearch} />
+    <DifficultyFilter difficultyFilter={difficultyFilter} onChangeDifficulty={onChangeDifficulty} />
+    <div className="grid grid-cols-2 gap-2">
+      <DropdownFilter
+        label="Topic"
+        value={topicTagFilter}
+        onChange={onChangeTopic}
+        options={allTags}
       />
-
-      <div className="grid grid-cols-1 gap-2 overflow-visible">
-        <DropdownFilter
-          label="Topic"
-          value={topicTagFilter}
-          onChange={onChangeTopic}
-          options={allTags}
-        />
-        <DropdownFilter
-          label="Company"
-          value={companyFilter}
-          onChange={onChangeCompany}
-          options={allCompanies}
-        />
-      </div>
-
-      {(topicTagFilter || companyFilter) && (
-        <Button variant="destructive" size="sm" onClick={onClear} className="text-xs">
-          Clear filters
-        </Button>
-      )}
+      <DropdownFilter
+        label="Company"
+        value={companyFilter}
+        onChange={onChangeCompany}
+        options={allCompanies}
+      />
     </div>
-  );
-};
+    {(topicTagFilter || companyFilter) && (
+      <Button variant="ghost" size="sm" onClick={onClear} className="-ml-2.5">
+        <X aria-hidden />
+        Clear filters
+      </Button>
+    )}
+  </div>
+);
 
 export default FiltersControls;

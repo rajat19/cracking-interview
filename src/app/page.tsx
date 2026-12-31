@@ -1,133 +1,81 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import { Brain, Code, Users, BookOpen, Video, Layers } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useAuth } from '@/hooks/useAuth';
+import { ArrowRight, Code } from 'lucide-react';
 import contentStats from '@/generated/content-stats.json';
 import { categoryConfig, getConfig } from '@/config/categoryConfig';
 import { ITopicCategory } from '@/types/topic';
 
 export default function Home() {
-  const { user } = useAuth();
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-
   const categories = Object.keys(categoryConfig).map((categoryId: string) => {
     const conf = getConfig(categoryId as ITopicCategory);
     const display = conf.display;
-    const Icon = display?.icon ?? Code;
     return {
       id: categoryId,
       title: conf.title,
       description: conf.description,
-      icon: Icon,
-      gradient: display?.gradient ?? 'from-blue-500 to-cyan-500',
+      icon: display?.icon ?? Code,
       path: `/topics/${categoryId}`,
-      stats: `${contentStats[categoryId as ITopicCategory]}+ ${display?.statsLabel ?? 'Items'}`,
+      count: contentStats[categoryId as ITopicCategory],
+      statsLabel: display?.statsLabel ?? 'Items',
     };
   });
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="px-6 py-6">
-        <div className="container mx-auto text-center">
-          <h2 className="mb-6 text-5xl font-bold">
-            Master Your Next <span className="gradient-text">Tech Interview</span>
-          </h2>
-          <p className="mx-auto mb-12 max-w-3xl text-xl text-muted-foreground">
-            Comprehensive preparation platform with curated problems, system design concepts, and
-            behavioral interview strategies used by engineers at top tech companies.
-          </p>
-
-          {/* Mock Interview CTA */}
-          {/* <div className="mx-auto max-w-2xl">
-            <div className="card border border-primary/20 bg-gradient-to-r from-primary/10 to-secondary/10">
-              <div className="card-body text-center">
-                <Video className="mx-auto mb-4 h-12 w-12 text-primary" />
-                <h3 className="mb-3 text-2xl font-bold text-foreground">
-                  Practice with AI Mock Interviews
-                </h3>
-                <p className="mb-6 text-muted-foreground">
-                  Experience realistic interview scenarios with our AI interviewer. Get instant
-                  feedback and improve your performance.
-                </p>
-                <Link href="/mock-interview">
-                  <Button size="lg" className="btn-primary">
-                    Start Mock Interview
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </div> */}
-        </div>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section className="pt-12 pb-10 sm:pt-20 sm:pb-14">
+        <p className="kicker">Interview prep · {categories.length} categories</p>
+        <h1 className="mt-4 max-w-5xl font-display text-[clamp(44px,7vw,104px)] leading-[.95] tracking-[-.015em] text-fg">
+          Master Your Next <em className="text-accent">Tech Interview</em>
+        </h1>
+        <p className="mt-6 max-w-2xl font-text text-prose text-fg-2 sm:text-lg sm:leading-snug">
+          Comprehensive preparation platform with curated problems, system design concepts, and
+          behavioral interview strategies used by engineers at top tech companies.
+        </p>
       </section>
 
-      <section className="px-6 py-4">
-        <div className="container mx-auto">
-          <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-2 xl:grid-cols-4">
-            {categories.map(category => {
-              const Icon = category.icon;
-              return (
-                <Link
-                  key={category.id}
-                  href={category.path}
-                  className="group"
-                  onMouseEnter={() => setHoveredCard(category.id)}
-                  onMouseLeave={() => setHoveredCard(null)}
-                >
-                  <div
-                    className={`topic-card relative flex h-80 flex-col justify-between overflow-hidden ${
-                      hoveredCard === category.id ? 'scale-105' : ''
-                    } transition-all duration-300`}
-                  >
-                    {/* Background gradient overlay */}
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${category.gradient} opacity-5 transition-opacity duration-300 group-hover:opacity-10`}
-                    />
-
-                    <div className="relative z-10">
-                      <div
-                        className={`h-16 w-16 rounded-xl bg-gradient-to-r ${category.gradient} mb-6 flex items-center justify-center`}
-                      >
-                        <Icon className="h-8 w-8 text-white" />
-                      </div>
-
-                      <h3 className="mb-4 text-2xl font-bold text-foreground">{category.title}</h3>
-
-                      <p className="leading-relaxed text-muted-foreground">
-                        {category.description}
-                      </p>
-                    </div>
-
-                    <div className="relative z-10 flex items-center justify-between">
-                      <span className="text-sm font-medium text-primary">{category.stats}</span>
-                      <Button variant="ghost" size="sm" className="group-hover:bg-primary/10">
-                        Start Learning →
-                      </Button>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+      <section
+        aria-label="Categories"
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+      >
+        {categories.map(category => {
+          const Icon = category.icon;
+          return (
+            <Link
+              key={category.id}
+              href={category.path}
+              data-cat={category.id}
+              className="group relative flex flex-col rounded-lg border border-hairline bg-surface p-5 transition-colors hover:border-accent hover:bg-raised sm:min-h-64"
+            >
+              <span className="flex items-center justify-between">
+                <span className="star lit" aria-hidden />
+                <Icon
+                  className="size-4 text-fg-3 transition-colors group-hover:text-accent"
+                  aria-hidden
+                />
+              </span>
+              <h2 className="mt-6 font-display text-xl leading-[1.05] text-fg">{category.title}</h2>
+              <p className="mt-3 font-text text-base leading-snug text-fg-2">
+                {category.description}
+              </p>
+              <span className="mt-auto flex items-end justify-between gap-2 pt-6">
+                <span className="text-xs">
+                  <span className="text-accent tabular-nums">{category.count}+</span>{' '}
+                  <span className="text-fg-2">{category.statsLabel}</span>
+                </span>
+                <ArrowRight
+                  className="size-4 text-fg-3 transition-[translate,color] group-hover:translate-x-0.5 group-hover:text-accent"
+                  aria-hidden
+                />
+              </span>
+            </Link>
+          );
+        })}
       </section>
 
-      {/* Footer */}
-      <footer className="mt-20 border-t border-border px-6 py-12">
-        <div className="container mx-auto text-center">
-          <div className="mb-4 flex items-center justify-center space-x-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-gradient-to-r from-primary to-accent">
-              <BookOpen className="h-4 w-4 text-white" />
-            </div>
-            <span className="gradient-text font-bold">Cracking Interview</span>
-          </div>
-          <p className="text-muted-foreground">
-            Empowering developers to succeed in technical interviews
-          </p>
-        </div>
+      <footer className="mt-20 flex flex-wrap items-baseline justify-between gap-2 border-t border-hairline py-8 text-xs text-fg-2">
+        <span className="text-fg">
+          cracking<b className="font-medium text-accent">/</b>interview
+        </span>
+        <span>Empowering developers to succeed in technical interviews</span>
       </footer>
     </div>
   );

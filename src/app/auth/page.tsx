@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { BookOpen, LogIn } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 
 export default function AuthPage() {
   const { user, loading, signInWithGoogle } = useAuth();
@@ -28,81 +28,58 @@ export default function AuthPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <p className="kicker animate-pulse">Loading…</p>
       </div>
     );
   }
 
   if (user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-center">
-          <p className="text-muted-foreground">Redirecting...</p>
-        </div>
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <p className="kicker">Redirecting…</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="mx-4 w-full max-w-md">
-        <div className="rounded-lg border border-border bg-card p-8 shadow-lg">
-          {/* Logo/Header */}
-          <div className="mb-8 text-center">
-            <div className="mb-4 flex items-center justify-center space-x-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded bg-gradient-to-r from-primary to-accent">
-                <BookOpen className="h-6 w-6 text-white" />
-              </div>
-              <h1 className="gradient-text text-2xl font-bold">Interview Prep</h1>
-            </div>
-            <p className="text-muted-foreground">
-              Sign in to track your progress and bookmark problems
-            </p>
-          </div>
+    <div className="flex min-h-[calc(100vh-var(--masthead-h))] items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-lg border border-hairline bg-surface p-6 sm:p-8">
+        <p className="kicker">Interview Prep</p>
+        <h1 className="mt-3 font-display text-2xl leading-none text-fg">
+          Sign <em className="text-accent">in</em>
+        </h1>
+        <p className="mt-3 font-text text-base text-fg-2">
+          Sign in to track your progress and bookmark problems
+        </p>
 
-          {/* Sign In Button */}
-          <Button
-            onClick={handleSignIn}
-            className="flex w-full items-center justify-center space-x-2 py-3"
-            size="lg"
-          >
-            <LogIn className="h-5 w-5" />
-            <span>Continue with Google</span>
+        <Button onClick={handleSignIn} className="mt-8 w-full" size="lg">
+          <LogIn aria-hidden />
+          Continue with Google
+        </Button>
+
+        <div className="mt-8 border-t border-hairline pt-6">
+          <h2 className="kicker">With an account, you can</h2>
+          <ul className="mt-3 space-y-2 text-xs text-fg-2">
+            <li className="flex items-center gap-3">
+              <span className="star lit" aria-hidden />
+              Track your progress across all categories
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="star lit" aria-hidden />
+              Bookmark important problems and concepts
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="star lit" aria-hidden />
+              Sync your data across devices
+            </li>
+          </ul>
+        </div>
+
+        <div className="mt-6 text-center">
+          <Button variant="ghost" onClick={() => router.push('/')}>
+            Continue as guest
           </Button>
-
-          {/* Features */}
-          <div className="mt-8 border-t border-border pt-6">
-            <h3 className="mb-3 text-sm font-medium text-foreground">With an account, you can:</h3>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center space-x-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-primary"></div>
-                <span>Track your progress across all categories</span>
-              </li>
-              <li className="flex items-center space-x-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-primary"></div>
-                <span>Bookmark important problems and concepts</span>
-              </li>
-              <li className="flex items-center space-x-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-primary"></div>
-                <span>Sync your data across devices</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Guest Access */}
-          <div className="mt-6 text-center">
-            <Button
-              variant="ghost"
-              onClick={() => router.push('/')}
-              className="text-sm text-muted-foreground hover:text-foreground"
-            >
-              Continue as guest
-            </Button>
-          </div>
         </div>
       </div>
     </div>

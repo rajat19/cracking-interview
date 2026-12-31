@@ -7,6 +7,7 @@ import {
   useMemo,
   useEffect,
   useCallback,
+  useRef,
   type ReactNode,
 } from 'react';
 import { useParams, usePathname, useRouter } from 'next/navigation';
@@ -17,15 +18,14 @@ import { ITopicDifficulty, ITopicList, ITopicCategory } from '@/types/topic';
 import { useAuth } from '@/hooks/useAuth';
 import { getLocalProgress } from '@/lib/contentLoader';
 import { preloadUserProgress, getCachedCategoryProgress } from '@/lib/progressStore';
-import { topicPath } from '@/lib/utils';
+import { cn, topicPath } from '@/lib/utils';
 
 import TopicListItem from '@/components/TopicListItem';
-import TopicDifficulty from '@/components/TopicDifficulty';
-import config from '@/config';
 import TopicDefault from '@/components/topic/TopicDefault';
 import SearchSuggest from '@/components/filters/SearchSuggest';
 import { ProblemSetsHome } from '@/components/ProblemSetsHome';
 import { hasProblemSets } from '@/config/problem-sets';
+import { getNavigation } from '@/config/categoryConfig';
 
 interface DocsContextValue {
   onProgressUpdate: () => Promise<void>;
@@ -64,7 +64,6 @@ export function DocsLayout({ title, description, category, topics, children }: D
   const { slug } = useParams<{ slug?: string }>();
   const pathname = usePathname();
   const { push, replace } = useRouter();
-  const selectedTopic = slug ? topics.find(t => t.id === slug) : undefined;
 
   const fetchUserProgress = useCallback(async (): Promise<void> => {
     if (user) {
@@ -214,180 +213,149 @@ export function DocsLayout({ title, description, category, topics, children }: D
       ? Math.round((completedCount / topicsWithProgress.length) * 100)
       : 0;
 
+  // Below lg the list is a drawer: Escape closes it, opening it moves focus inside (it turns
+  // visible at once on open; visibility only waits for the slide on close), and closing it
+  // gives focus back to whatever opened it: the Problems button or a topic/company chip.
+  const openRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const active = document.activeElement;
+    // Safari doesn't focus a clicked button, so fall back to the Problems button.
+    const opener =
+      active instanceof HTMLElement && active !== document.body ? active : openRef.current;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSidebarOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [sidebarOpen]);
+
+  const home = hasProblemSets(category) ? (
+    <ProblemSetsHome category={category} topicsWithProgress={topicsWithProgress} />
+  ) : (
+    <TopicDefault />
+  );
+
   return (
     <DocsContext.Provider value={docsContext}>
-      <div className="min-h-[calc(100vh-64px)] bg-background">
-        <div className="lg:hidden">
-          <div className="sticky top-16 z-40 border-b border-border bg-background p-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="bg-background shadow-sm"
-            >
-              {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              <span className="ml-2 text-sm">{sidebarOpen ? 'Close' : 'Topics'}</span>
-            </Button>
+      <div className="lg:grid lg:h-[calc(100dvh-var(--masthead-h))] lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+        <div className="sticky top-(--masthead-h) z-30 flex items-center gap-3 border-b border-hairline bg-bg/85 px-4 py-2 backdrop-blur-md lg:hidden">
+          <Button
+            ref={openRef}
+            variant="outline"
+            size="sm"
+            onClick={() => setSidebarOpen(true)}
+            aria-expanded={sidebarOpen}
+            aria-controls="docs-sidebar"
+          >
+            <Menu aria-hidden />
+            Problems
+          </Button>
+          <span className="kicker truncate">
+            {getNavigation(category).label} · {completedCount}/{topicsWithProgress.length} solved
+          </span>
+        </div>
+
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-bg/70 backdrop-blur-sm lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden
+          />
+        )}
+
+        <aside
+          id="docs-sidebar"
+          aria-label={`${title} problems`}
+          className={cn(
+            'fixed inset-y-0 left-0 z-50 flex w-[min(20rem,88vw)] flex-col border-r border-hairline bg-surface transition-[translate,visibility] duration-(--t-base) lg:visible lg:static lg:z-auto lg:w-auto lg:translate-x-0 lg:bg-transparent',
+            sidebarOpen
+              ? 'visible translate-x-0 transition-[translate]'
+              : 'invisible -translate-x-full'
+          )}
+        >
+          <div className="border-b border-hairline p-4">
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="font-display text-xl leading-none text-fg">{title}</h2>
+              <Button
+                ref={closeRef}
+                variant="ghost"
+                size="icon"
+                className="-mt-2 -mr-2 lg:hidden"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close problem list"
+              >
+                <X aria-hidden />
+              </Button>
+            </div>
+            <p className="mt-2 font-text text-sm leading-snug text-fg-2">{description}</p>
+
+            <div className="mt-4">
+              <div className="flex justify-between text-2xs">
+                <span className="kicker">Progress</span>
+                <span className="text-fg tabular-nums">
+                  {completedCount}
+                  <span className="text-fg-2"> / {topicsWithProgress.length} solved</span>
+                </span>
+              </div>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-hairline" aria-hidden>
+                <div
+                  className="h-full rounded-full bg-accent shadow-glow transition-[width] duration-(--t-slow)"
+                  style={{ width: `${progressPercentage}%` }}
+                />
+              </div>
+            </div>
           </div>
 
-          {sidebarOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-40 bg-black/50"
+          <FiltersControls
+            searchQuery={searchQuery}
+            onChangeSearch={setSearchQuery}
+            difficultyFilter={difficultyFilter}
+            onChangeDifficulty={setDifficultyFilter}
+            topicTagFilter={topicTagFilter}
+            companyFilter={companyFilter}
+            allTags={allTags}
+            allCompanies={allCompanies}
+            onChangeTopic={handleSetTopicTagFilter}
+            onChangeCompany={handleSetCompanyFilter}
+            onClear={handleClearFilters}
+          />
+
+          <nav aria-label="Problems" className="flex-1 space-y-0.5 overflow-y-auto p-2">
+            {filteredTopics.map(topic => (
+              <TopicListItem
+                key={topic.id}
+                topic={topic}
+                href={topicHref(topic.id)}
+                isActive={slug === topic.id}
                 onClick={() => setSidebarOpen(false)}
               />
-              <div className="fixed left-0 top-0 z-50 flex h-full w-80 flex-col overflow-visible border-r border-border bg-card">
-                <div className="border-b border-border p-4">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h1 className="text-xl font-bold text-foreground">{title}</h1>
-                    <Button variant="ghost" size="sm" onClick={() => setSidebarOpen(false)}>
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <p className="mb-3 text-xs text-muted-foreground">{description}</p>
+            ))}
+            {filteredTopics.length === 0 && (
+              <p className="px-3 py-6 text-center text-xs text-fg-2">No problems match.</p>
+            )}
+          </nav>
+        </aside>
 
-                  {/* Progress */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Progress</span>
-                      <span className="font-medium text-foreground">
-                        {completedCount}/{topicsWithProgress.length}
-                      </span>
-                    </div>
-                    <div className="progress-indicator">
-                      <div className="progress-fill" style={{ width: `${progressPercentage}%` }} />
-                    </div>
-                  </div>
-                </div>
-                <FiltersControls
-                  variant="mobile"
-                  searchQuery={searchQuery}
-                  onChangeSearch={setSearchQuery}
-                  difficultyFilter={difficultyFilter}
-                  onChangeDifficulty={setDifficultyFilter}
-                  topicTagFilter={topicTagFilter}
-                  companyFilter={companyFilter}
-                  allTags={allTags}
-                  allCompanies={allCompanies}
-                  onChangeTopic={handleSetTopicTagFilter}
-                  onChangeCompany={handleSetCompanyFilter}
-                  onClear={handleClearFilters}
-                />
-
-                <div className="flex-1 overflow-y-auto">
-                  {filteredTopics.map(topic => (
-                    <TopicListItem
-                      key={topic.id}
-                      topic={topic}
-                      href={topicHref(topic.id)}
-                      isActive={slug === topic.id}
-                      onClick={() => setSidebarOpen(false)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Mobile Content */}
-          <div className="w-full">
-            {slug ? (
-              children
-            ) : (
-              <div className="space-y-4 p-4">
+        <div className="min-w-0 lg:overflow-y-auto">
+          {slug ? (
+            children
+          ) : (
+            <>
+              <div className="px-4 pt-4 lg:hidden">
                 <SearchSuggest
                   searchQuery={searchQuery}
                   onChangeSearch={setSearchQuery}
                   suggestions={searchSuggestions}
                   onSelectSuggestion={id => handleTopicSelect(id)}
                 />
-                {hasProblemSets(category) ? (
-                  <ProblemSetsHome category={category} topicsWithProgress={topicsWithProgress} />
-                ) : (
-                  <TopicDefault />
-                )}
               </div>
-            )}
-          </div>
-        </div>
-
-        {/* Desktop Layout */}
-        <div className="hidden h-[calc(100vh-64px)] overflow-visible lg:flex">
-          {/* Desktop Sidebar */}
-          <div className="flex h-full w-80 flex-col overflow-visible border-r border-border bg-card/30 backdrop-blur-sm">
-            {/* Header */}
-            <div className="border-b border-border p-6">
-              <h1 className="mb-2 text-2xl font-bold text-foreground">{title}</h1>
-              <p className="mb-4 text-sm text-muted-foreground">{description}</p>
-
-              {/* Progress */}
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Progress</span>
-                  <span className="font-medium text-foreground">
-                    {completedCount}/{topicsWithProgress.length}
-                  </span>
-                </div>
-                <div className="progress-indicator">
-                  <div className="progress-fill" style={{ width: `${progressPercentage}%` }} />
-                </div>
-              </div>
-            </div>
-
-            {/* Search and Filters */}
-            <FiltersControls
-              variant="desktop"
-              searchQuery={searchQuery}
-              onChangeSearch={setSearchQuery}
-              difficultyFilter={difficultyFilter}
-              onChangeDifficulty={setDifficultyFilter}
-              topicTagFilter={topicTagFilter}
-              companyFilter={companyFilter}
-              allTags={allTags}
-              allCompanies={allCompanies}
-              onChangeTopic={handleSetTopicTagFilter}
-              onChangeCompany={handleSetCompanyFilter}
-              onClear={handleClearFilters}
-            />
-
-            {/* Topics List */}
-            <div className="flex-1 overflow-y-auto">
-              {filteredTopics.map(topic => (
-                <TopicListItem
-                  key={topic.id}
-                  topic={topic}
-                  href={topicHref(topic.id)}
-                  isActive={slug === topic.id}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Desktop Main Content */}
-          <div className="flex h-full flex-1 flex-col overflow-hidden">
-            {/* Top Bar */}
-            <div className="flex items-center justify-between border-b border-border bg-card/30 p-4 backdrop-blur-sm">
-              <div className="flex items-center space-x-2">
-                <h2 className="text-xl font-semibold text-foreground">
-                  {selectedTopic?.title || 'Select a topic'}
-                </h2>
-                {selectedTopic && config.showDifficulty(category) && (
-                  <TopicDifficulty difficulty={selectedTopic.difficulty} />
-                )}
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="page-transition flex-1 overflow-y-auto">
-              {slug ? (
-                children
-              ) : hasProblemSets(category) ? (
-                <ProblemSetsHome category={category} topicsWithProgress={topicsWithProgress} />
-              ) : (
-                <TopicDefault />
-              )}
-            </div>
-          </div>
+              {home}
+            </>
+          )}
         </div>
       </div>
     </DocsContext.Provider>

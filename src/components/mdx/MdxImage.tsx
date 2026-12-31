@@ -27,24 +27,19 @@ export function MdxImage({ src, alt }: MdxImageProps) {
 
   if (imageError) {
     return (
-      <div className="my-6 rounded-lg border border-destructive/20 bg-destructive/5 p-4">
-        <p className="text-sm text-destructive">
-          Failed to load image: <code className="rounded bg-destructive/10 px-1">{src}</code>
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Expected path: <code className="rounded bg-muted px-1">/assets/img/{src}</code>
-        </p>
+      <div className="not-prose my-6 rounded-lg border border-danger/40 p-4 font-mono text-xs">
+        <p className="text-danger">Failed to load image: {src}</p>
+        <p className="mt-1 text-fg-2">Expected path: /assets/img/{src}</p>
       </div>
     );
   }
 
   return (
+    // Diagrams are often transparent PNGs drawn for white paper, so they sit on a paper plate.
     <figure className="my-8">
       <div className="relative">
         {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-muted/20">
-            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-          </div>
+          <div className="absolute inset-0 animate-pulse rounded-lg bg-raised" aria-hidden />
         )}
         <Zoom>
           <Image
@@ -52,7 +47,7 @@ export function MdxImage({ src, alt }: MdxImageProps) {
             alt={alt ?? 'Image'}
             width={400}
             height={300}
-            className="mx-auto h-auto max-w-full rounded-lg border border-border shadow-sm"
+            className="mx-auto h-auto max-w-full rounded-lg border border-hairline bg-[#fffdf8]"
             onLoad={handleImageLoad}
             onError={handleImageError}
           />
