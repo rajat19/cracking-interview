@@ -11,9 +11,10 @@ import { categoryConfig } from '@/config/categoryConfig';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useViewTransitionEnd } from '@/lib/viewTransition';
 
-// data-cat on each link gives it that category's phosphor (dot + underline).
+// data-cat on each link gives it that category's phosphor (dot + underline). The links fill the
+// masthead's height, so their focus ring sits inside.
 const catLink =
-  "inline-flex items-center gap-1.5 whitespace-nowrap text-fg-2 transition-colors before:size-1.5 before:rounded-full before:bg-accent before:content-[''] hover:text-fg aria-[current=page]:text-fg";
+  "inline-flex items-center gap-1.5 whitespace-nowrap text-fg-2 transition-colors before:size-1.5 before:rounded-full before:bg-accent before:content-[''] hover:text-fg focus-visible:outline-offset-[-2px] aria-[current=page]:text-fg";
 
 const menuItem =
   'flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left text-xs text-fg-2 transition-colors hover:bg-raised hover:text-fg';
