@@ -128,7 +128,7 @@ const Profile = () => {
 
   const items = activeTab === 'bookmarks' ? bookmarks : completed;
   const tabClass =
-    'cursor-pointer border-b-2 border-transparent px-1 pb-3 text-xs text-fg-2 transition-colors hover:text-fg aria-selected:border-accent aria-selected:text-fg';
+    'cursor-pointer border-b-2 border-transparent px-1 pb-3 text-xs text-fg-2 transition-colors hover:text-fg aria-pressed:border-accent aria-pressed:text-fg';
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
@@ -154,16 +154,14 @@ const Profile = () => {
             className="mb-6 flex gap-6 border-b border-hairline"
           >
             <button
-              role="tab"
-              aria-selected={activeTab === 'bookmarks'}
+              aria-pressed={activeTab === 'bookmarks'}
               className={tabClass}
               onClick={() => setActiveTab('bookmarks')}
             >
               Bookmarks <span className="text-fg-3 tabular-nums">{bookmarks.length}</span>
             </button>
             <button
-              role="tab"
-              aria-selected={activeTab === 'completed'}
+              aria-pressed={activeTab === 'completed'}
               className={tabClass}
               onClick={() => setActiveTab('completed')}
             >
