@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo, lazy, Suspense, type ReactNode } from 'react';
-import { CheckCircle, Circle, Bookmark, BookmarkCheck, Clock, Code, Share2 } from 'lucide-react';
+import { CheckCircle, Circle, Bookmark, BookmarkCheck, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ITopic, ITopicCategory } from '@/types/topic';
 import { updateLocalProgress } from '@/lib/contentLoader';
@@ -12,6 +12,7 @@ import { getUserProgress, upsertUserProgress } from '@/lib/progressStore';
 import { useRouter } from 'next/navigation';
 import TopicDifficulty from '@/components/TopicDifficulty';
 import config from '@/config';
+import { getNavigation } from '@/config/categoryConfig';
 import Image from 'next/image';
 import { Complexity } from '@/components/Complexity';
 import { useDocs } from '@/components/layout/DocsLayout';
@@ -121,151 +122,138 @@ export function TopicContent({ topic, category, children }: TopicContentProps) {
     };
   }, [user, category, topic.id]);
 
+  const hasComplexity = topic.timeComplexity || topic.spaceComplexity;
+
   return (
-    <div className="w-full p-4 lg:mx-auto lg:max-w-6xl lg:p-8">
-      {/* Header */}
-      <div className="mb-6 lg:mb-8">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-x-3 sm:space-y-0">
-            <h1 className="text-2xl font-bold text-foreground lg:text-3xl">{topic.title}</h1>
+    <article className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      <header className="mb-8">
+        <p className="kicker">{getNavigation(category).label}</p>
+        <h1 className="vt-problem-title mt-3 w-fit font-display text-[clamp(40px,4.6vw,68px)] leading-none tracking-[-.015em] text-fg">
+          {topic.title}
+        </h1>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-fg-2">
             <TopicDifficulty difficulty={topic.difficulty} />
+            {hasComplexity && (
+              <dl className="flex gap-4">
+                {topic.timeComplexity && (
+                  <div className="flex gap-1.5">
+                    <dt>time</dt>
+                    <dd className="text-accent">{Complexity(topic.timeComplexity)}</dd>
+                  </div>
+                )}
+                {topic.spaceComplexity && (
+                  <div className="flex gap-1.5">
+                    <dt>space</dt>
+                    <dd className="text-accent">{Complexity(topic.spaceComplexity)}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Button variant="outline" size="sm" onClick={handleShare} className="" title="Share">
-              <Share2 className="mr-2 h-4 w-4" />
-              {copied ? 'Link copied' : 'Share'}
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleShare}>
+              <Share2 aria-hidden />
+              <span aria-live="polite">{copied ? 'Link copied' : 'Share'}</span>
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={toggleBookmark}
-              className={isBookmarked ? 'border-primary text-primary' : ''}
+              aria-pressed={isBookmarked}
+              aria-label="Bookmark"
             >
-              {isBookmarked ? (
-                <BookmarkCheck className="h-4 w-4" />
-              ) : (
-                <Bookmark className="h-4 w-4" />
-              )}
+              {isBookmarked ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
             </Button>
-            <Button
-              variant={isCompleted ? 'default' : 'outline'}
-              size="sm"
-              onClick={toggleComplete}
-              className={isCompleted ? 'bg-success hover:bg-success/80' : ''}
-            >
-              {isCompleted ? (
-                <CheckCircle className="mr-2 h-4 w-4" />
-              ) : (
-                <Circle className="mr-2 h-4 w-4" />
-              )}
-              {isCompleted ? 'Completed' : 'Mark Complete'}
+            <Button variant="outline" size="sm" onClick={toggleComplete} aria-pressed={isCompleted}>
+              {isCompleted ? <CheckCircle aria-hidden /> : <Circle aria-hidden />}
+              {isCompleted ? 'Solved' : 'Mark solved'}
             </Button>
           </div>
         </div>
+      </header>
 
-        {/* Complexity Info */}
-        {(topic.timeComplexity || topic.spaceComplexity) && (
-          <div className="flex items-center space-x-6 rounded-lg border border-border bg-card p-4">
-            {topic.timeComplexity && (
-              <div className="flex items-center space-x-2">
-                <Clock className="h-4 w-4 text-primary" />
-                <span className="text-sm">
-                  <strong>Time:</strong> {Complexity(topic.timeComplexity)}
-                </span>
-              </div>
-            )}
-            {topic.spaceComplexity && (
-              <div className="flex items-center space-x-2">
-                <Code className="h-4 w-4 text-primary" />
-                <span className="text-sm">
-                  <strong>Space:</strong> {Complexity(topic.spaceComplexity)}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Related Topics */}
-      {topic.tags && topic.tags.length > 0 && (
-        <div className="my-8">
-          <h3 className="mb-4 text-xl font-medium text-foreground">Related Topics</h3>
-          <div className="flex flex-wrap gap-2">
-            {topic.tags.map((relatedTopic, index) => (
-              <button
-                key={index}
-                className="btn border-[#e5e5e5] bg-white px-2 py-1 text-xs text-black lg:px-3 lg:py-2 lg:text-sm"
-                onClick={() => onFilterByTag?.(relatedTopic)}
-                title={`Filter by ${relatedTopic}`}
-              >
-                {relatedTopic}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Companies */}
-      {topic.companies && topic.companies.length > 0 && (
-        <div className="my-6 lg:my-8">
-          <h3 className="mb-3 text-lg font-medium text-foreground lg:mb-4 lg:text-xl">Companies</h3>
-          <div className="flex flex-wrap gap-2">
-            {COMPANIES.map(company => {
-              if (!companiesSet.has(company.identifier)) return null;
-
-              return (
+      {/* Hidden when the problem has no tags, companies or platform links. */}
+      <div className="mb-8 space-y-3 border-y border-hairline py-4 empty:hidden">
+        {topic.tags && topic.tags.length > 0 && (
+          <section className="flex flex-col gap-2 sm:flex-row sm:items-baseline">
+            <h2 className="kicker shrink-0 sm:w-36">Related topics</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {topic.tags.map((relatedTopic, index) => (
                 <button
-                  className="btn border-[#e5e5e5] bg-white px-2 py-1 text-xs text-black lg:px-3 lg:py-2 lg:text-sm"
-                  key={company.identifier}
-                  onClick={() => onFilterByCompany?.(company.identifier)}
-                  title={`Filter by ${company.label}`}
+                  key={index}
+                  className="chip cursor-pointer"
+                  onClick={() => onFilterByTag?.(relatedTopic)}
+                  title={`Filter by ${relatedTopic}`}
                 >
-                  <Image
-                    src={companyIconSrc(company)}
-                    alt={company.label}
-                    width={16}
-                    height={16}
-                    className="h-3 w-3 lg:h-4 lg:w-4"
-                  />
-                  {company.label}
+                  {relatedTopic}
                 </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+              ))}
+            </div>
+          </section>
+        )}
 
-      <PlatformLinks topic={topic} />
+        {topic.companies && topic.companies.length > 0 && (
+          <section className="flex flex-col gap-2 sm:flex-row sm:items-baseline">
+            <h2 className="kicker shrink-0 sm:w-36">Companies</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {COMPANIES.map(company => {
+                if (!companiesSet.has(company.identifier)) return null;
+
+                return (
+                  <button
+                    className="chip cursor-pointer"
+                    key={company.identifier}
+                    onClick={() => onFilterByCompany?.(company.identifier)}
+                    title={`Filter by ${company.label}`}
+                  >
+                    <Image
+                      src={companyIconSrc(company)}
+                      alt=""
+                      width={12}
+                      height={12}
+                      className="size-3"
+                    />
+                    {company.label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <PlatformLinks topic={topic} />
+      </div>
 
       {/* Content */}
       {children}
 
       {topic.examples && topic.examples.length > 0 && (
-        <div className="mt-8">
-          <h3 className="mb-4 text-xl font-medium text-foreground">Examples</h3>
-          <div className="space-y-4">
+        <section className="mt-8">
+          <h2 className="kicker mb-3">Examples</h2>
+          <div className="space-y-3">
             {topic.examples.map((example, index) => (
-              <div key={index} className="rounded-lg border border-border bg-card p-4">
-                <pre className="whitespace-pre-wrap font-mono text-sm text-muted-foreground">
-                  {example}
-                </pre>
-              </div>
+              <pre
+                key={index}
+                className="rounded-lg border border-hairline bg-surface p-4 font-mono text-xs whitespace-pre-wrap text-fg"
+              >
+                {example}
+              </pre>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Solutions */}
       {config.hasSolutions(category) &&
         topic.solutions &&
         Object.keys(topic.solutions).length > 0 && (
-          <Suspense
-            fallback={<div className="mt-6 text-sm text-muted-foreground">Loading solutions…</div>}
-          >
+          <Suspense fallback={<p className="mt-10 text-xs text-fg-2">Loading solutions…</p>}>
             <SolutionTabs solutions={topic.solutions} />
           </Suspense>
         )}
-    </div>
+    </article>
   );
 }

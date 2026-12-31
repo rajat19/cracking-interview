@@ -29,7 +29,7 @@ export async function MdxContent({ source, solutions = {} }: MdxContentProps) {
   };
 
   return (
-    <div className="prose prose-slate max-w-none font-sans dark:prose-invert">
+    <div className="prose max-w-none">
       <Content components={{ ...components, MdxCodeTabs: CodeTabs }} />
     </div>
   );

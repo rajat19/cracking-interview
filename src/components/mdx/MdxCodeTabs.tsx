@@ -17,24 +17,12 @@ interface MdxCodeTabsProps {
 export function MdxCodeTabs({ langs, path, solutions }: MdxCodeTabsProps) {
   if (Object.keys(solutions).length === 0) {
     return (
-      <div className="my-6 rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-800">
-        <div className="text-sm text-gray-600 dark:text-gray-400">
-          <p>💻 Code examples available in repository</p>
-          <p className="mt-2 rounded bg-gray-200 px-2 py-1 font-mono text-xs dark:bg-gray-700">
-            src/content/{path}/solution.{'{'}ext{'}'}
-          </p>
-          <p className="mt-1 text-xs">Languages: {langs.join(', ')}</p>
-          <p className="mt-2 text-xs text-blue-600 dark:text-blue-400">
-            <a
-              href={`https://github.com/your-username/cracking-interview/tree/nextjs/src/content/${path}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline"
-            >
-              View on GitHub →
-            </a>
-          </p>
-        </div>
+      <div className="not-prose my-6 rounded-lg border border-dashed border-hairline-strong p-5 font-mono text-xs text-fg-2">
+        <p>Code examples available in the repository</p>
+        <p className="mt-2 text-fg">
+          src/content/{path}/solution.{'{'}ext{'}'}
+        </p>
+        <p className="mt-1">Languages: {langs.join(', ')}</p>
       </div>
     );
   }

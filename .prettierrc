@@ -15,6 +15,6 @@
   "htmlWhitespaceSensitivity": "css",
   "embeddedLanguageFormatting": "auto",
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindConfig": "./tailwind.config.ts",
+  "tailwindStylesheet": "./src/app/globals.css",
   "tailwindFunctions": ["clsx", "cn", "cva"]
 }

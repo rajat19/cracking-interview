@@ -21,7 +21,6 @@ export interface CategoryConfig {
   description: string;
   display?: {
     icon: React.ElementType;
-    gradient: string;
     statsLabel: string;
   };
   features: CategoryFeatures;
@@ -37,7 +36,6 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Master coding interviews with comprehensive DSA topics',
     display: {
       icon: Code,
-      gradient: 'from-blue-500 to-cyan-500',
       statsLabel: 'Problems',
     },
     features: {
@@ -58,7 +56,6 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Learn to design scalable systems and architectures',
     display: {
       icon: Brain,
-      gradient: 'from-purple-500 to-pink-500',
       statsLabel: 'Designs',
     },
     features: {
@@ -79,7 +76,6 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Prepare for behavioral interviews with proven frameworks',
     display: {
       icon: Users,
-      gradient: 'from-green-500 to-emerald-500',
       statsLabel: 'Questions',
     },
     features: {
@@ -100,7 +96,6 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Master object-oriented design principles and patterns',
     display: {
       icon: Layers,
-      gradient: 'from-orange-500 to-red-500',
       statsLabel: 'Concepts',
     },
     features: {
@@ -121,7 +116,6 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Master design patterns and their implementations',
     display: {
       icon: Puzzle,
-      gradient: 'from-blue-500 to-emerald-500',
       statsLabel: 'Patterns',
     },
     features: {
