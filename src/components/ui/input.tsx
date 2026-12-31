@@ -8,7 +8,8 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'input'>>(
       <input
         type={type}
         className={cn(
-          'flex h-9 w-full rounded-md border border-hairline bg-surface px-3 font-mono text-xs text-fg transition-colors placeholder:text-fg-3 hover:border-hairline-strong focus-visible:border-accent focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55',
+          // text-base below md: iOS zooms into focused fields under 16px.
+          'flex h-9 w-full rounded-md border border-hairline bg-surface px-3 font-mono text-base text-fg transition-colors placeholder:text-fg-3 hover:border-hairline-strong focus-visible:border-accent focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55 md:text-xs',
           className
         )}
         ref={ref}
