@@ -194,16 +194,20 @@ export function DocsLayout({ title, description, category, topics, children }: D
     updateSearchParams({ topic: '', company: '' });
   };
 
+  // A chip opens the list only where it is a drawer (below Tailwind's lg); on desktop the
+  // list is already on screen and an "open" drawer would grab focus back on close.
+  const openDrawer = () => {
+    if (!window.matchMedia('(min-width: 64rem)').matches) setSidebarOpen(true);
+  };
   const docsContext: DocsContextValue = {
     onProgressUpdate: fetchUserProgress,
     onFilterByTag: tag => {
       handleSetTopicTagFilter(tag);
-      // Opens the mobile list; the overlay is hidden on desktop
-      setSidebarOpen(true);
+      openDrawer();
     },
     onFilterByCompany: company => {
       handleSetCompanyFilter(company);
-      setSidebarOpen(true);
+      openDrawer();
     },
   };
 
@@ -218,8 +222,10 @@ export function DocsLayout({ title, description, category, topics, children }: D
   // gives focus back to whatever opened it: the Problems button or a topic/company chip.
   const openRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!sidebarOpen) return;
+    const aside = asideRef.current;
     const active = document.activeElement;
     // Safari doesn't focus a clicked button, so fall back to the Problems button.
     const opener =
@@ -229,9 +235,20 @@ export function DocsLayout({ title, description, category, topics, children }: D
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      // Only when focus is still in the drawer or lost; a problem link has already moved it.
+      const now = document.activeElement;
+      const stranded = now === document.body || !!aside?.contains(now);
+      if (stranded && opener?.isConnected) opener.focus({ preventScroll: true });
     };
   }, [sidebarOpen]);
+
+  // Following a problem replaces the page, and with it any chip that opened the drawer,
+  // so focus lands on the Problems button, which stays.
+  const closeForProblem = () => {
+    if (!sidebarOpen) return;
+    openRef.current?.focus({ preventScroll: true });
+    setSidebarOpen(false);
+  };
 
   const home = hasProblemSets(category) ? (
     <ProblemSetsHome category={category} topicsWithProgress={topicsWithProgress} />
@@ -268,6 +285,7 @@ export function DocsLayout({ title, description, category, topics, children }: D
         )}
 
         <aside
+          ref={asideRef}
           id="docs-sidebar"
           aria-label={`${title} problems`}
           className={cn(
@@ -331,7 +349,7 @@ export function DocsLayout({ title, description, category, topics, children }: D
                 topic={topic}
                 href={topicHref(topic.id)}
                 isActive={slug === topic.id}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeForProblem}
               />
             ))}
             {filteredTopics.length === 0 && (
