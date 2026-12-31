@@ -22,45 +22,52 @@ service cloud.firestore {
     }
 
     // One problem in state/{category}.problems (see ProblemState in src/lib/progressModel.ts).
-    function isValidProblem(id, p) {
+    // `old` is the stored entry or null. Neither half's clock may go backwards, so a write
+    // built from a stale read can't undo a newer change from another device.
+    function isValidProblem(id, p, old) {
       return id.matches('^[A-Za-z0-9_-]{1,128}$') &&
              p is map &&
-             hasExactly(p, ['status', 'bookmarked', 'due', 'stability', 'difficulty', 'lastAttemptAt', 'updatedAt']) &&
+             hasExactly(p, ['status', 'bookmarked', 'due', 'stability', 'difficulty', 'lastAttemptAt', 'updatedAt', 'bookmarkedAt']) &&
              p.status in ['new', 'attempted', 'solved'] &&
              p.bookmarked is bool &&
              (p.due == null || p.due is int) &&
              (p.stability == null || p.stability is number) &&
              (p.difficulty == null || p.difficulty is number) &&
              (p.lastAttemptAt == null || p.lastAttemptAt is int) &&
-             p.updatedAt is int;
+             p.updatedAt is int &&
+             p.bookmarkedAt is int &&
+             (old == null || (p.updatedAt >= old.updatedAt && p.bookmarkedAt >= old.bookmarkedAt));
     }
 
-    function problemAt(problems, ids, i) {
-      return ids.size() <= i || isValidProblem(ids[i], problems[ids[i]]);
+    function problemAt(problems, stored, ids, i) {
+      return ids.size() <= i || isValidProblem(ids[i], problems[ids[i]], stored.get(ids[i], null));
     }
 
     // Rules can't loop or index a Set, so each write lists the problems it touches in
     // `changed`. Every key the write affects must be listed, and every listed problem is
     // validated. Removing a problem fails, since a removed key has no value to validate.
-    // ponytail: 5 per write keeps a worst-case write under the 1000-expression limit
-    // (about 8 fit); clients chunk bigger merges (MAX_PROBLEMS_PER_WRITE in progressStore.ts).
+    // `migrated` marks the legacy migration as complete (written after its last chunk).
+    // ponytail: 5 per write keeps a worst-case write under the 1000-expression limit;
+    // clients chunk bigger merges (MAX_PROBLEMS_PER_WRITE in progressStore.ts).
     function isValidState() {
-      return hasExactly(request.resource.data, ['problems', 'changed']) &&
-             request.resource.data.problems is map &&
-             request.resource.data.problems.size() <= 2000 &&
-             request.resource.data.changed is list &&
-             request.resource.data.changed.size() <= 5 &&
-             request.resource.data.problems
-               .diff(resource == null ? {} : resource.data.problems)
-               .affectedKeys()
-               .hasOnly(request.resource.data.changed) &&
-             changedOk(request.resource.data.problems, request.resource.data.changed);
+      let d = request.resource.data;
+      let problems = d.get('problems', {});
+      let stored = resource == null ? {} : resource.data.get('problems', {});
+      return d.keys().hasAll(['changed']) &&
+             d.keys().hasOnly(['problems', 'changed', 'migrated']) &&
+             problems is map &&
+             problems.size() <= 2000 &&
+             d.changed is list &&
+             d.changed.size() <= 5 &&
+             d.get('migrated', false) is bool &&
+             problems.diff(stored).affectedKeys().hasOnly(d.changed) &&
+             changedOk(problems, stored, d.changed);
     }
 
-    function changedOk(problems, ids) {
-      return problemAt(problems, ids, 0) && problemAt(problems, ids, 1) &&
-             problemAt(problems, ids, 2) && problemAt(problems, ids, 3) &&
-             problemAt(problems, ids, 4);
+    function changedOk(problems, stored, ids) {
+      return problemAt(problems, stored, ids, 0) && problemAt(problems, stored, ids, 1) &&
+             problemAt(problems, stored, ids, 2) && problemAt(problems, stored, ids, 3) &&
+             problemAt(problems, stored, ids, 4);
     }
 
     function isValidAttempt() {
@@ -97,7 +104,7 @@ service cloud.firestore {
         allow delete: if false;
       }
 
-      // One doc per category: { problems: { [problemId]: ProblemState }, changed: [ids of last write] }
+      // One doc per category: { problems: { [problemId]: ProblemState }, changed: [ids of last write], migrated }
       match /state/{category} {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId) &&

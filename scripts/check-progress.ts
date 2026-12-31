@@ -24,8 +24,8 @@ const legacy = [
 ];
 const migrated = fromLegacy(legacy, 'dsa');
 assert.deepEqual(migrated, {
-  'two-sum': s({ status: 'solved', lastAttemptAt: 100, updatedAt: 100 }),
-  'lru-cache': s({ bookmarked: true, updatedAt: 200 }),
+  'two-sum': s({ status: 'solved', lastAttemptAt: 100, updatedAt: 100, bookmarkedAt: 100 }),
+  'lru-cache': s({ bookmarked: true, updatedAt: 200, bookmarkedAt: 200 }),
 });
 assert.deepEqual(Object.keys(fromLegacy(legacy, 'system-design')), ['url-shortener']);
 
@@ -44,6 +44,27 @@ assert.equal(
   mergeStates({ a: s({ updatedAt: 1 }) }, { a: s({ status: 'solved', updatedAt: 1 }) }).a.status,
   'new',
   'tie keeps first'
+);
+
+// The bookmark and the rest of an entry merge separately: a bookmark made in a stale tab (or
+// before the first sync) keeps a completion from another device, and the other way round.
+const solvedElsewhere = { a: s({ status: 'solved', lastAttemptAt: 30, updatedAt: 30 }) };
+const bookmarkedHere = { a: s({ bookmarked: true, bookmarkedAt: 40 }) };
+const both = s({
+  status: 'solved',
+  lastAttemptAt: 30,
+  updatedAt: 30,
+  bookmarked: true,
+  bookmarkedAt: 40,
+});
+assert.deepEqual(mergeStates(solvedElsewhere, bookmarkedHere).a, both);
+assert.deepEqual(mergeStates(bookmarkedHere, solvedElsewhere).a, both);
+const unbookmarkedLater = { a: s({ status: 'solved', updatedAt: 10, bookmarkedAt: 50 }) };
+assert.equal(
+  mergeStates(unbookmarkedLater, { a: s({ bookmarked: true, bookmarkedAt: 20, updatedAt: 20 }) }).a
+    .bookmarked,
+  false,
+  'later un-bookmark wins'
 );
 
 // Signing in after working signed-out: nothing from either side is lost.
@@ -74,7 +95,7 @@ assert.equal(
 );
 assert.deepEqual(
   merged['lru-cache'],
-  s({ status: 'solved', bookmarked: true, lastAttemptAt: 300, updatedAt: 300 })
+  s({ status: 'solved', bookmarked: true, lastAttemptAt: 300, updatedAt: 300, bookmarkedAt: 200 })
 );
 
 // Only entries that differ from remote get pushed.

@@ -13,7 +13,10 @@ export interface ProblemState {
   stability: number | null;
   difficulty: number | null;
   lastAttemptAt: number | null; // epoch ms
-  updatedAt: number; // epoch ms, drives last-write-wins
+  // Last-write-wins clocks (epoch ms), one per half of the entry, so a bookmark and a
+  // completion made on different devices both survive the merge.
+  updatedAt: number; // status, FSRS fields and lastAttemptAt
+  bookmarkedAt: number; // bookmarked
 }
 
 /** problemId -> state, for one category. */
@@ -53,13 +56,24 @@ export const EMPTY_STATE: ProblemState = {
   difficulty: null,
   lastAttemptAt: null,
   updatedAt: 0,
+  bookmarkedAt: 0,
 };
 
-/** Same account on two devices: per problem, the newer entry wins (ties keep `a`). */
+/**
+ * Same account on two devices: per problem the newer side wins, separately for the bookmark
+ * and for everything else (ties keep `a`).
+ */
 export function mergeStates(a: CategoryState, b: CategoryState): CategoryState {
   const out = { ...a };
-  for (const [id, s] of Object.entries(b)) {
-    if (!out[id] || s.updatedAt > out[id].updatedAt) out[id] = s;
+  for (const [id, y] of Object.entries(b)) {
+    const x = out[id];
+    if (!x) {
+      out[id] = y;
+      continue;
+    }
+    const rest = y.updatedAt > x.updatedAt ? y : x;
+    const mark = y.bookmarkedAt > x.bookmarkedAt ? y : x;
+    out[id] = { ...rest, bookmarked: mark.bookmarked, bookmarkedAt: mark.bookmarkedAt };
   }
   return out;
 }
@@ -91,6 +105,7 @@ export function unionStates(a: CategoryState, b: CategoryState): CategoryState {
       difficulty: fsrs.difficulty,
       lastAttemptAt: maxOrNull(x.lastAttemptAt, y.lastAttemptAt),
       updatedAt: Math.max(x.updatedAt, y.updatedAt),
+      bookmarkedAt: Math.max(x.bookmarkedAt, y.bookmarkedAt),
     };
   }
   return out;
@@ -121,6 +136,7 @@ export function fromLegacy(
       // Best guess at when it was solved, so spaced repetition has a starting point.
       lastAttemptAt: data.is_completed ? data.updated_at : null,
       updatedAt: data.updated_at,
+      bookmarkedAt: data.updated_at,
     };
   }
   return out;

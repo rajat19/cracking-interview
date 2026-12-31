@@ -42,10 +42,20 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 const writeJson = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value));
-const notify = () => window.dispatchEvent(new Event(CHANGE_EVENT));
+const notify = () => globalThis.dispatchEvent(new Event(CHANGE_EVENT));
 
 export function getCategoryProgress(uid: string | null, category: ITopicCategory): CategoryState {
   return readJson<CategoryState>(stateKey(uid ?? ANON, category), {});
+}
+
+/** Calls `fn` when local progress changes (this tab, a finished sync, other tabs). */
+export function onProgressChange(fn: () => void): () => void {
+  globalThis.addEventListener(CHANGE_EVENT, fn);
+  globalThis.addEventListener('storage', fn);
+  return () => {
+    globalThis.removeEventListener(CHANGE_EVENT, fn);
+    globalThis.removeEventListener('storage', fn);
+  };
 }
 
 const stateRef = (uid: string, category: ITopicCategory) =>
@@ -69,11 +79,14 @@ async function flushAttempts(uid: string) {
   }
   const pending = readJson<LocalAttempt[]>(attemptsKey(uid), []).filter(a => !a.synced);
   for (const { id, attempt } of pending) {
+    const ref = doc(db, 'users', uid, 'attempts', id);
     try {
-      await setDoc(doc(db, 'users', uid, 'attempts', id), attempt);
+      await setDoc(ref, attempt);
     } catch (e) {
-      // Attempts are create-only, so re-sending one that already landed is denied: treat as done.
+      // Attempts are create-only, so re-sending one that already landed is denied. Any other
+      // denial (signed out mid-flush, say) keeps it pending.
       if ((e as { code?: string }).code !== 'permission-denied') throw e;
+      if (!(await getDoc(ref)).exists()) throw e;
     }
     const all = readJson<LocalAttempt[]>(attemptsKey(uid), []);
     writeJson(
@@ -85,50 +98,61 @@ async function flushAttempts(uid: string) {
 
 async function doSync(uid: string, category: ITopicCategory) {
   const snap = await getDoc(stateRef(uid, category));
-  let remote: CategoryState = snap.exists() ? (snap.data().problems ?? {}) : {};
-  if (!snap.exists()) {
-    // First visit on the new model: migrate the old per-problem docs once.
-    // The state doc written below marks this category as migrated.
+  const stored: CategoryState = snap.get('problems') ?? {};
+  const migrated = snap.get('migrated') === true;
+  let remote = stored;
+  if (!migrated) {
+    // Migrate the old per-problem docs. Repeats until the `migrated` marker below lands, so a
+    // migration cut off between chunks picks up the rest next time.
     const legacy = await getDocs(collection(db, 'users', uid, 'progress'));
-    remote = fromLegacy(
+    const fromOld = fromLegacy(
       legacy.docs.map(d => ({ id: d.id, data: d.data() as LegacyProgressDoc })),
       category
     );
+    remote = mergeStates(stored, fromOld);
   }
   const anon = getCategoryProgress(null, category);
   const merged = unionStates(mergeStates(remote, getCategoryProgress(uid, category)), anon);
-  const changed = changedEntries(snap.exists() ? remote : {}, merged);
-  if (!snap.exists() && !Object.keys(changed).length) {
-    await setDoc(stateRef(uid, category), { problems: {}, changed: [] }, { merge: true });
+  await pushStates(uid, category, changedEntries(stored, merged));
+  if (!migrated) {
+    await setDoc(stateRef(uid, category), { changed: [], migrated: true }, { merge: true });
   }
-  await pushStates(uid, category, changed);
   // Re-merge with local so a toggle made while we were pushing isn't overwritten.
   writeJson(stateKey(uid, category), mergeStates(merged, getCategoryProgress(uid, category)));
-  localStorage.removeItem(stateKey(ANON, category));
+  // Keep signed-out edits made while this ran (sign out mid-sync); the next sync folds them in.
+  const anonLeft = changedEntries(anon, getCategoryProgress(null, category));
+  if (Object.keys(anonLeft).length) writeJson(stateKey(ANON, category), anonLeft);
+  else localStorage.removeItem(stateKey(ANON, category));
   notify();
   await flushAttempts(uid);
 }
 
-const syncs = new Map<string, Promise<void>>();
+const syncs = new Map<string, { promise: Promise<void>; done: boolean }>();
+
+const anonWaiting = (category: ITopicCategory) =>
+  localStorage.getItem(stateKey(ANON, category)) !== null ||
+  localStorage.getItem(attemptsKey(ANON)) !== null;
 
 /**
- * Pull, merge and push one category. Runs once per page load, again if signed-out work is
- * waiting (sign out, toggle, sign back in), and retries on the next call after a failure.
+ * Pull, merge and push one category. Concurrent callers share the running sync. It runs once
+ * per page load, again if signed-out work is waiting (sign out, toggle, sign back in), and
+ * retries on the next call after a failure.
  */
-export function syncCategory(uid: string, category: ITopicCategory): Promise<void> {
+export async function syncCategory(uid: string, category: ITopicCategory): Promise<void> {
   const key = `${uid}:${category}`;
-  const anonWaiting =
-    localStorage.getItem(stateKey(ANON, category)) !== null ||
-    localStorage.getItem(attemptsKey(ANON)) !== null;
-  let run = syncs.get(key);
-  if (!run || anonWaiting) {
-    run = doSync(uid, category).catch(e => {
+  const current = syncs.get(key);
+  if (current && (!current.done || !anonWaiting(category))) return current.promise;
+  const run = { promise: doSync(uid, category), done: false };
+  syncs.set(key, run);
+  run.promise.then(
+    () => {
+      run.done = true;
+    },
+    () => {
       syncs.delete(key);
-      throw e;
-    });
-    syncs.set(key, run);
-  }
-  return run;
+    }
+  );
+  return run.promise;
 }
 
 /** Toggle completion and/or bookmark. Saves locally first; pushes when signed in. */
@@ -141,15 +165,17 @@ export async function updateProgress(
   const now = Date.now();
   const owner = uid ?? ANON;
   const state = getCategoryProgress(uid, category);
-  const prev = state[problemId] ?? EMPTY_STATE;
-  const next: ProblemState = {
-    ...prev,
-    status:
-      updates.isCompleted === undefined ? prev.status : updates.isCompleted ? 'solved' : 'new',
-    bookmarked: updates.isBookmarked ?? prev.bookmarked,
-    lastAttemptAt: updates.isCompleted ? now : prev.lastAttemptAt,
-    updatedAt: now,
-  };
+  // Only the toggled half gets a new clock, so the other half still merges by its own.
+  const next: ProblemState = { ...(state[problemId] ?? EMPTY_STATE) };
+  if (updates.isCompleted !== undefined) {
+    next.status = updates.isCompleted ? 'solved' : 'new';
+    if (updates.isCompleted) next.lastAttemptAt = now;
+    next.updatedAt = now;
+  }
+  if (updates.isBookmarked !== undefined) {
+    next.bookmarked = updates.isBookmarked;
+    next.bookmarkedAt = now;
+  }
   writeJson(stateKey(owner, category), { ...state, [problemId]: next });
   if (updates.isCompleted) {
     const local: LocalAttempt = {
@@ -171,7 +197,16 @@ export async function updateProgress(
   if (!uid) return;
   // Migrate/merge first, so this write can't create the state doc ahead of the migration.
   await syncCategory(uid, category);
-  await pushStates(uid, category, { [problemId]: next });
+  try {
+    // The sync may have merged in newer remote halves; push what's stored now.
+    await pushStates(uid, category, { [problemId]: getCategoryProgress(uid, category)[problemId] });
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'permission-denied') throw e;
+    // The rules refuse a half older than the stored one: another device changed this problem
+    // since our last read. A fresh sync merges both sides and pushes the result.
+    syncs.delete(`${uid}:${category}`);
+    await syncCategory(uid, category);
+  }
   await flushAttempts(uid);
 }
 
@@ -185,13 +220,9 @@ export function useCategoryProgress(category: ITopicCategory): CategoryState {
     if (loading) return;
     const read = () => setProgress(getCategoryProgress(uid, category));
     read();
-    window.addEventListener(CHANGE_EVENT, read);
-    window.addEventListener('storage', read); // other tabs
+    const unsubscribe = onProgressChange(read);
     if (uid) syncCategory(uid, category).catch(e => console.error('Progress sync failed:', e));
-    return () => {
-      window.removeEventListener(CHANGE_EVENT, read);
-      window.removeEventListener('storage', read);
-    };
+    return unsubscribe;
   }, [uid, loading, category]);
 
   return progress;

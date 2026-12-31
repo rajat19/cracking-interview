@@ -13,11 +13,14 @@ import {
 } from 'firebase/firestore';
 import { EMPTY_STATE } from '../src/lib/progressModel';
 
+// Set by `firebase emulators:exec` from firebase.json.
+const [host, portText] = (process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080').split(':');
+const port = Number(portText);
 const dbs: Firestore[] = [];
 function dbAs(uid: string | null): Firestore {
   const app = initializeApp({ projectId: 'demo-progress', apiKey: 'demo' }, uid ?? 'signed-out');
   const db = getFirestore(app);
-  connectFirestoreEmulator(db, '127.0.0.1', 8080, uid ? { mockUserToken: { sub: uid } } : {});
+  connectFirestoreEmulator(db, host, port, uid ? { mockUserToken: { sub: uid } } : {});
   dbs.push(db);
   return db;
 }
@@ -54,8 +57,10 @@ const push = (
 ) => setDoc(state(db, uid, category), { problems, changed }, { merge: true });
 // Worst case for the rules' expression budget: every FSRS field set.
 const reviewed = { ...solved, due: 9, stability: 2.5, difficulty: 6.1, updatedAt: 2 };
-const many = (n: number) =>
-  Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}`, reviewed]));
+const many = (n: number, at = 2) =>
+  Object.fromEntries(
+    Array.from({ length: n }, (_, i) => [`p${i}`, { ...reviewed, updatedAt: at, bookmarkedAt: at }])
+  );
 
 const attempt = {
   category: 'dsa',
@@ -71,9 +76,29 @@ const attemptDoc = (db: Firestore, id: string, uid = 'alice') =>
 
 async function main() {
   // state/{category}
-  await expect(true, 'state: create empty (migration marker)', () => push(alice, {}));
+  await expect(true, 'state: create with only the migration marker', () =>
+    setDoc(state(alice, 'alice'), { changed: [], migrated: true }, { merge: true })
+  );
   await expect(true, 'state: one problem', () => push(alice, { 'two-sum': solved }));
-  await expect(true, 'state: 5 problems in one write', () => push(alice, many(5)));
+  await expect(true, 'state: 5 new problems in one write', () => push(alice, many(5)));
+  await expect(true, 'state: 5 problems over stored ones (worst case)', () =>
+    push(alice, many(5, 3))
+  );
+  await expect(true, 'state: re-send with the same clocks', () =>
+    push(alice, { 'two-sum': solved })
+  );
+  await expect(false, 'state: older status clock than stored', () =>
+    push(alice, { 'two-sum': { ...solved, status: 'new', updatedAt: 0 } })
+  );
+  await expect(true, 'state: newer bookmark clock', () =>
+    push(alice, { 'two-sum': { ...solved, bookmarked: true, bookmarkedAt: 5 } })
+  );
+  await expect(false, 'state: older bookmark clock than stored', () =>
+    push(alice, { 'two-sum': { ...solved, bookmarked: false, bookmarkedAt: 4 } })
+  );
+  await expect(false, 'state: migrated not bool', () =>
+    setDoc(state(alice, 'alice'), { changed: [], migrated: 'yes' }, { merge: true })
+  );
   await expect(false, 'state: 6 problems in one write', () => push(alice, many(6), 'alice', 'ood'));
   await expect(false, 'state: change not listed in `changed`', () =>
     push(alice, { a: solved, b: solved }, 'alice', 'dsa', ['a'])
@@ -161,7 +186,7 @@ async function main() {
     getDoc(doc(bob, 'users', 'alice', 'progress', 'dsa:two-sum'))
   );
 
-  await Promise.all(dbs.map(terminate));
+  await Promise.all(dbs.map(db => terminate(db)));
   if (failures) {
     console.error(`\n${failures} rule check(s) failed`);
     process.exit(1);

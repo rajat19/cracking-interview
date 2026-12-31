@@ -1,16 +1,22 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import Navigation from '@/components/Navigation';
 import { loadTopicsList } from '@/lib/contentLoader';
-import { getCategoryProgress, syncCategory, updateProgress } from '@/lib/progressStore';
+import {
+  type CategoryState,
+  getCategoryProgress,
+  onProgressChange,
+  syncCategory,
+  updateProgress,
+} from '@/lib/progressStore';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Bookmark, BookmarkX, ExternalLink, CheckCircle, LogOut } from 'lucide-react';
 import TopicDifficulty from '@/components/TopicDifficulty';
-import { ITopicCategory, ITopicDifficulty } from '@/types/topic';
+import { ITopicCategory, ITopicDifficulty, ITopicList } from '@/types/topic';
 import { UserAvatar } from '@/components/UserAvatar';
 import { topicPath } from '@/lib/utils';
 import { getNavigation } from '@/config/categoryConfig';
@@ -23,96 +29,69 @@ interface ProgressItem {
   description?: string;
 }
 
+const CATEGORIES: ITopicCategory[] = ['dsa', 'system-design', 'behavioral', 'design-pattern'];
+
 const Profile = () => {
   const { user, signOut } = useAuth();
   const router = useRouter();
-  const [bookmarks, setBookmarks] = useState<ProgressItem[]>([]);
-  const [completed, setCompleted] = useState<ProgressItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [lists, setLists] = useState<Partial<Record<ITopicCategory, ITopicList[]>> | null>(null);
+  const [progress, setProgress] = useState<Partial<Record<ITopicCategory, CategoryState>>>({});
   const [activeTab, setActiveTab] = useState<'bookmarks' | 'completed'>('bookmarks');
+  const loading = lists === null;
 
   useEffect(() => {
     if (!user) {
       router.push('/auth');
       return;
     }
-    fetchProgress();
+    let live = true;
+    Promise.all(CATEGORIES.map(category => loadTopicsList(category)))
+      .then(loaded => {
+        if (live) setLists(Object.fromEntries(CATEGORIES.map((c, i) => [c, loaded[i]])));
+      })
+      .catch(error => {
+        console.error('Error fetching progress:', error);
+        if (live) setLists({});
+      });
+    // This browser's progress shows at once; each sync re-renders it when it lands.
+    const read = () =>
+      setProgress(Object.fromEntries(CATEGORIES.map(c => [c, getCategoryProgress(user.uid, c)])));
+    read();
+    const unsubscribe = onProgressChange(read);
+    for (const category of CATEGORIES) {
+      syncCategory(user.uid, category).catch(e => console.error('Progress sync failed:', e));
+    }
+    return () => {
+      live = false;
+      unsubscribe();
+    };
   }, [user, router]);
 
-  const fetchProgress = useCallback(async () => {
-    if (!user) return;
-    try {
-      const [dsa, system, behavioral, designPattern] = await Promise.all([
-        loadTopicsList('dsa'),
-        loadTopicsList('system-design'),
-        loadTopicsList('behavioral'),
-        loadTopicsList('design-pattern'),
-      ]);
-
-      const categories = [
-        { id: 'dsa' as ITopicCategory, topics: dsa },
-        { id: 'system-design' as ITopicCategory, topics: system },
-        { id: 'behavioral' as ITopicCategory, topics: behavioral },
-        { id: 'design-pattern' as ITopicCategory, topics: designPattern },
-      ];
-
-      const allBookmarks: ProgressItem[] = [];
-      const allCompleted: ProgressItem[] = [];
-
-      for (const { id: category, topics } of categories) {
-        // Offline or failed sync still shows what this browser has.
-        await syncCategory(user.uid, category).catch(e =>
-          console.error('Progress sync failed:', e)
-        );
-        const progress = getCategoryProgress(user.uid, category);
-
-        const bookmarkedIds = Object.entries(progress)
-          .filter(([, v]) => v.bookmarked)
-          .map(([topicId]) => topicId);
-
-        const completedIds = Object.entries(progress)
-          .filter(([, v]) => v.status === 'solved')
-          .map(([topicId]) => topicId);
-
-        for (const t of topics) {
-          if (bookmarkedIds.includes(t.id)) {
-            allBookmarks.push({
-              id: t.id,
-              title: t.title,
-              difficulty: t.difficulty,
-              question_type: category,
-            });
-          }
-          if (completedIds.includes(t.id)) {
-            allCompleted.push({
-              id: t.id,
-              title: t.title,
-              difficulty: t.difficulty,
-              question_type: category,
-            });
-          }
-        }
+  const { bookmarks, completed } = useMemo(() => {
+    const bookmarks: ProgressItem[] = [];
+    const completed: ProgressItem[] = [];
+    for (const category of CATEGORIES) {
+      for (const t of lists?.[category] ?? []) {
+        const p = progress[category]?.[t.id];
+        const item = {
+          id: t.id,
+          title: t.title,
+          difficulty: t.difficulty,
+          question_type: category,
+        };
+        if (p?.bookmarked) bookmarks.push(item);
+        if (p?.status === 'solved') completed.push(item);
       }
-
-      setBookmarks(allBookmarks);
-      setCompleted(allCompleted);
-    } catch (error) {
-      console.error('Error fetching progress:', error);
-    } finally {
-      setLoading(false);
     }
-  }, [user]);
+    return { bookmarks, completed };
+  }, [lists, progress]);
 
-  const removeBookmark = async (questionId: string, questionType: ITopicCategory) => {
+  // The list follows the local store, which updates before the push to Firestore.
+  const removeBookmark = (questionId: string, questionType: ITopicCategory) => {
     if (!user) return;
-    try {
-      await updateProgress(user.uid, questionType, questionId, { isBookmarked: false });
-      setBookmarks(prev =>
-        prev.filter(b => !(b.id === questionId && b.question_type === questionType))
-      );
-    } catch (error) {
-      console.error('Error removing bookmark:', error);
-    }
+    updateProgress(user.uid, questionType, questionId, { isBookmarked: false }).catch(error =>
+      console.error('Error removing bookmark:', error)
+    );
   };
 
   if (loading) {
