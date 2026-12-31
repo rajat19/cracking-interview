@@ -21,6 +21,9 @@ export function startViewTransition(update: () => void | Promise<void>) {
 }
 
 let finish: (() => void) | null = null;
+// The list title holding the name. A second click before the first route commits takes it
+// over, so two titles never share the name (the browser would drop the transition).
+let named: HTMLElement | null = null;
 
 // A loop rather than /\/+$/, which backtracks on long runs of slashes.
 const trimSlashes = (path: string) => {
@@ -53,6 +56,8 @@ export function useProblemLinkTransition() {
     const root = document.documentElement;
     // Only one element may carry the name per snapshot: the list title in the old one,
     // the h1 (.vt-problem-title) in the new one.
+    if (named) named.style.viewTransitionName = '';
+    named = title;
     title.style.viewTransitionName = 'problem-title';
     root.dataset.vtFromList = '';
 
@@ -64,8 +69,11 @@ export function useProblemLinkTransition() {
             if (settled) return;
             settled = true;
             if (finish === done) finish = null;
-            title.style.viewTransitionName = '';
-            delete root.dataset.vtFromList;
+            if (named === title) {
+              named = null;
+              title.style.viewTransitionName = '';
+              delete root.dataset.vtFromList;
+            }
             resolve();
           };
           finish = done;
