@@ -6,22 +6,15 @@ import { ArrowRight } from 'lucide-react';
 import type { IProblemSet, ITopicList, ITopicCategory } from '@/types/topic';
 import TopicListItem from '@/components/TopicListItem';
 import { PROBLEM_SET_PREVIEW_LIMIT } from '@/config/problem-sets';
+import { topicPath } from '@/lib/utils';
 
 interface ProblemSetPreviewProps {
   problemSet: IProblemSet;
   category: ITopicCategory;
   topicsMap: Map<string, ITopicList>;
-  onTopicSelect: (topicId: string) => void;
-  selectedTopicId?: string;
 }
 
-export function ProblemSetPreview({
-  problemSet,
-  category,
-  topicsMap,
-  onTopicSelect,
-  selectedTopicId,
-}: ProblemSetPreviewProps) {
+export function ProblemSetPreview({ problemSet, category, topicsMap }: ProblemSetPreviewProps) {
   const previewTopics = useMemo(() => {
     const topics: ITopicList[] = [];
 
@@ -38,36 +31,28 @@ export function ProblemSetPreview({
     return topics;
   }, [problemSet.questions, topicsMap]);
 
+  const solved = problemSet.questions.filter(id => topicsMap.get(id)?.isCompleted).length;
+
   return (
-    <div className="rounded-lg border border-border bg-card p-6">
-      <div className="mb-4">
-        <h2 className="mb-2 text-2xl font-bold text-foreground">{problemSet.name}</h2>
-        <p className="text-sm text-muted-foreground">{problemSet.description}</p>
-        <div className="mt-2 text-xs text-muted-foreground">
-          {problemSet.questions.length} problems
+    <section className="rounded-lg border border-hairline bg-surface p-4 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <h2 className="font-display text-xl text-fg">{problemSet.name}</h2>
+          <p className="mt-1 font-text text-base text-fg-2">{problemSet.description}</p>
         </div>
+        <p className="kicker tabular-nums">
+          <span className="text-accent">{solved}</span> / {problemSet.questions.length} solved
+        </p>
       </div>
 
-      {/* Desktop: Show 10 items in grid (5 per row) */}
-      <div className="mb-4 hidden grid-cols-5 gap-2 lg:grid">
+      {/* One grid; below lg only the first PROBLEM_SET_PREVIEW_LIMIT.mobile (4) show. */}
+      <div className="mb-4 grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] max-lg:[&>*:nth-child(n+5)]:hidden">
         {previewTopics.map(topic => (
           <TopicListItem
             key={topic.id}
             topic={topic}
-            isActive={selectedTopicId === topic.id}
-            onClick={() => onTopicSelect(topic.id)}
-          />
-        ))}
-      </div>
-
-      {/* Mobile: Show 5 items in grid (1 per row on small, 2 on sm+) */}
-      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:hidden">
-        {previewTopics.slice(0, PROBLEM_SET_PREVIEW_LIMIT.mobile).map(topic => (
-          <TopicListItem
-            key={topic.id}
-            topic={topic}
-            isActive={selectedTopicId === topic.id}
-            onClick={() => onTopicSelect(topic.id)}
+            href={topicPath(category, topic.id)}
+            isActive={false}
           />
         ))}
       </div>
@@ -75,12 +60,12 @@ export function ProblemSetPreview({
       {problemSet.questions.length > PROBLEM_SET_PREVIEW_LIMIT.mobile && (
         <Link
           href={`/topics/${category}/problem-sets/${problemSet.id}`}
-          className="inline-flex items-center text-sm font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-xs text-accent hover:underline hover:underline-offset-4"
         >
           View all {problemSet.questions.length} problems
-          <ArrowRight className="ml-1 h-4 w-4" />
+          <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface MdxLinkProps {
   href: string;
@@ -14,10 +14,10 @@ export function MdxLink({ href, children, className = '' }: MdxLinkProps) {
       href={href}
       target={isExternal ? '_blank' : undefined}
       rel={isExternal ? 'noopener noreferrer' : undefined}
-      className={`inline-flex items-center gap-1 text-primary underline underline-offset-2 transition-colors hover:text-primary/80 ${className}`}
+      className={`text-accent underline underline-offset-[3px] ${className}`}
     >
       {children}
-      {isExternal && <ExternalLink className="h-3 w-3" />}
+      {isExternal && <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-2px]" aria-hidden />}
     </a>
   );
 }

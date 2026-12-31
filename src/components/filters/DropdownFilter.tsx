@@ -1,8 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { ChevronDown } from 'lucide-react';
 
 interface DropdownFilterProps {
   label: string;
@@ -11,80 +9,34 @@ interface DropdownFilterProps {
   options: string[];
 }
 
-const DropdownFilterItem = ({
-  label,
-  option,
-  onChange,
-}: {
-  label: string;
-  option: string;
-  onChange: (value: string) => void;
-}) => {
-  return (
-    <li key={option} className="w-full">
-      <Button
-        variant="ghost"
-        className="w-full justify-start rounded p-2 text-left"
-        onClick={() => onChange(option)}
-      >
-        {label}
-      </Button>
-    </li>
-  );
-};
-
+// Native select: type-ahead, keyboard and the phone's own picker for free.
 const DropdownFilter = ({ label, value, onChange, options }: DropdownFilterProps) => {
-  const [query, setQuery] = useState('');
-
-  const filteredOptions = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    if (!normalizedQuery) return options;
-    return options.filter(option => option.toLowerCase().includes(normalizedQuery));
-  }, [options, query]);
+  // The list filters case-insensitively, so match the URL value the same way; a value with no
+  // option (an old or hand-edited link) still shows as the active filter.
+  const selected = options.find(option => option.toLowerCase() === value.toLowerCase()) ?? value;
 
   return (
-    <div className="relative">
-      <div className="dropdown w-full">
-        <div
-          tabIndex={0}
-          role="button"
-          className="glass-effect btn m-1 w-full justify-between text-foreground"
-        >
-          <span className="truncate">{value || `All ${label}`}</span>
-        </div>
-        <div
-          tabIndex={0}
-          className="dropdown-content z-[1000] mt-1 rounded-box border border-base-300 bg-card shadow-lg"
-        >
-          <div className="w-64 max-w-[calc(100vw-2rem)]">
-            <div className="sticky top-0 z-[1] border-b border-base-300 bg-card p-2">
-              <Input
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder={`Filter ${label.toLowerCase()}...`}
-                className="h-9 text-sm"
-              />
-            </div>
-            <div className="max-h-64 overflow-y-auto overscroll-contain">
-              <ul className="w-full space-y-1 p-2">
-                <DropdownFilterItem label={`All ${label}`} option="" onChange={onChange} />
-                {filteredOptions.length === 0 && (
-                  <li className="px-2 py-1 text-sm text-muted-foreground">No options</li>
-                )}
-                {filteredOptions.map(option => (
-                  <DropdownFilterItem
-                    key={option}
-                    label={option}
-                    option={option}
-                    onChange={onChange}
-                  />
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <label className="relative block">
+      <span className="sr-only">{label}</span>
+      {/* text-base below md: iOS zooms into focused fields under 16px. */}
+      <select
+        value={selected}
+        onChange={e => onChange(e.target.value)}
+        className="h-9 w-full cursor-pointer appearance-none truncate rounded-md border border-hairline bg-surface pr-8 pl-3 font-mono text-base text-fg transition-colors hover:border-hairline-strong focus-visible:border-accent focus-visible:outline-offset-1 md:text-xs"
+      >
+        <option value="">Any {label.toLowerCase()}</option>
+        {options.map(option => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+        {selected && !options.includes(selected) && <option value={selected}>{selected}</option>}
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-fg-2"
+        aria-hidden
+      />
+    </label>
   );
 };
 

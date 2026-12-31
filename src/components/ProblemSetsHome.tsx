@@ -8,16 +8,9 @@ import { ProblemSetPreview } from './ProblemSetPreview';
 interface ProblemSetsHomeProps {
   category: ITopicCategory;
   topicsWithProgress: ITopicList[];
-  onTopicSelect: (topicId: string) => void;
-  selectedTopicId?: string;
 }
 
-export function ProblemSetsHome({
-  category,
-  topicsWithProgress,
-  onTopicSelect,
-  selectedTopicId,
-}: ProblemSetsHomeProps) {
+export function ProblemSetsHome({ category, topicsWithProgress }: ProblemSetsHomeProps) {
   const problemSets = useMemo(() => getProblemSets(category), [category]);
 
   const topicsMap = useMemo(() => {
@@ -33,13 +26,16 @@ export function ProblemSetsHome({
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="mb-6">
-        <h1 className="mb-2 text-3xl font-bold text-foreground">Curated Problem Sets</h1>
-        <p className="text-muted-foreground">
+    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <header>
+        <p className="kicker">Problem sets · {problemSets.length}</p>
+        <h1 className="mt-3 font-display text-2xl text-fg sm:text-3xl">
+          Curated <em className="text-accent">Problem Sets</em>
+        </h1>
+        <p className="mt-3 max-w-2xl font-text text-prose text-fg-2">
           Start with these carefully curated collections to master coding interview patterns
         </p>
-      </div>
+      </header>
 
       {problemSets.map(problemSet => (
         <ProblemSetPreview
@@ -47,8 +43,6 @@ export function ProblemSetsHome({
           problemSet={problemSet}
           category={category}
           topicsMap={topicsMap}
-          onTopicSelect={onTopicSelect}
-          selectedTopicId={selectedTopicId}
         />
       ))}
     </div>

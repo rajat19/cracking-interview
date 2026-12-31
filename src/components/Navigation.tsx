@@ -9,183 +9,176 @@ import { Bookmark, LogOut, Menu, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { categoryConfig } from '@/config/categoryConfig';
 import { UserAvatar } from '@/components/UserAvatar';
+import { useViewTransitionEnd } from '@/lib/viewTransition';
+
+// data-cat on each link gives it that category's phosphor (dot + underline). The links fill the
+// masthead's height, so their focus ring sits inside.
+const catLink =
+  "inline-flex items-center gap-1.5 whitespace-nowrap text-fg-2 transition-colors before:size-1.5 before:rounded-full before:bg-accent before:content-[''] hover:text-fg focus-visible:outline-offset-[-2px] aria-[current=page]:text-fg";
+
+const menuItem =
+  'flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left text-xs text-fg-2 transition-colors hover:bg-raised hover:text-fg';
 
 const Navigation = () => {
   const pathname = usePathname();
   const { user, signOut, loading } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  useViewTransitionEnd();
+
   const navigationLinks = useMemo(
     () =>
-      Object.values(categoryConfig).map(category => ({
+      Object.entries(categoryConfig).map(([id, category]) => ({
+        id,
         to: category.navigation.path,
         label: category.navigation.label,
-        active: pathname === category.navigation.path,
+        // Also active on the category's problem and problem-set pages
+        active:
+          pathname === category.navigation.path ||
+          pathname.startsWith(`${category.navigation.path}/`),
       })),
     [pathname]
   );
-
-  if (loading) {
-    return null;
-  }
+  const activeCat = navigationLinks.find(link => link.active)?.id;
+  const close = () => setMobileMenuOpen(false);
 
   return (
-    <>
-      <nav className="sticky top-0 z-50 border-b border-border bg-background shadow-lg transition-all duration-300">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            {/* Logo */}
-            <div className="flex items-center">
-              <Link href="/" className="flex items-center space-x-2">
-                <span className="text-lg font-bold text-foreground sm:text-xl">
-                  <span className="hidden sm:inline">Cracking Interview</span>
-                  <span className="sm:hidden">Cracking Interview</span>
-                </span>
-              </Link>
-            </div>
+    <header
+      data-cat={activeCat}
+      className="masthead sticky top-0 z-50 border-b border-hairline bg-bg/82 backdrop-blur-md"
+    >
+      <div className="flex h-(--masthead-h) items-center gap-6 px-4 sm:px-6">
+        <Link
+          href="/"
+          className="text-sm font-medium tracking-[-.01em] whitespace-nowrap text-fg"
+          aria-label="Cracking Interview, home"
+        >
+          cracking<b className="font-medium text-accent">/</b>interview
+          <span className="wordmark-caret" aria-hidden />
+        </Link>
 
-            {/* Navigation Links - Desktop only */}
-            <div className="hidden items-center space-x-1 md:flex">
-              {navigationLinks.map(link => (
+        <nav aria-label="Categories" className="hidden self-stretch lg:block">
+          <ul className="flex h-full gap-5 text-xs">
+            {navigationLinks.map(link => (
+              <li key={link.to} className="flex">
                 <Link
-                  key={link.to}
                   href={link.to}
-                  className={`rounded-md px-2 py-2 text-xs font-medium transition-colors duration-200 md:px-3 md:text-sm ${
-                    link.active
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                  }`}
+                  data-cat={link.id}
+                  aria-current={link.active ? 'page' : undefined}
+                  className={`${catLink} border-b-2 border-transparent aria-[current=page]:border-accent`}
                 >
-                  <span className="hidden sm:inline">{link.label}</span>
+                  {link.label}
                 </Link>
-              ))}
-            </div>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-            {/* Desktop Right Side */}
-            <div className="hidden items-center space-x-3 md:flex">
-              {user ? (
-                <>
-                  <Link
-                    href="/profile"
-                    className="flex items-center space-x-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground"
-                  >
-                    <Bookmark size={16} />
-                    <span>Bookmarks</span>
-                  </Link>
-                  <div className="group relative">
-                    <Link href="/profile">
-                      <Button variant="ghost" size="sm" className="flex items-center space-x-1">
-                        <UserAvatar user={user} size={30} />
-                      </Button>
+        <span className="flex-1" />
+
+        <div className="hidden items-center gap-2 lg:flex">
+          {loading ? null : user ? (
+            <>
+              <Link href="/profile" className={`${menuItem} w-auto`}>
+                <Bookmark className="size-3.5" aria-hidden />
+                Bookmarks
+              </Link>
+              <div className="group relative">
+                <Link
+                  href="/profile"
+                  className="flex size-9 items-center justify-center rounded-md hover:bg-raised"
+                  aria-label="Profile"
+                  aria-haspopup="true"
+                >
+                  <UserAvatar user={user} size={26} />
+                </Link>
+                <div className="invisible absolute top-full right-0 w-44 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <div className="rounded-lg border border-hairline-strong bg-overlay p-1 shadow-2xl">
+                    <Link href="/profile" className={menuItem}>
+                      <UserAvatar user={user} size={16} />
+                      Profile
                     </Link>
-                    <div className="invisible absolute right-0 top-full mt-2 w-48 rounded-md border border-border bg-card opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100">
-                      <div className="py-1">
-                        <Link
-                          href="/profile"
-                          className="flex w-full items-center space-x-2 px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-                        >
-                          <UserAvatar user={user} size={20} />
-                          <span>Profile</span>
-                        </Link>
-                        <button
-                          onClick={signOut}
-                          className="flex w-full items-center space-x-2 px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-                        >
-                          <LogOut size={16} />
-                          <span>Sign Out</span>
-                        </button>
-                      </div>
-                    </div>
+                    <button onClick={signOut} className={menuItem}>
+                      <LogOut className="size-3.5" aria-hidden />
+                      Sign out
+                    </button>
                   </div>
-                </>
-              ) : (
-                <Link href="/auth">
-                  <Button size="sm">Sign In</Button>
-                </Link>
-              )}
-              <ThemeToggle />
-            </div>
-
-            {/* Mobile Right Side - Hamburger */}
-            <div className="flex items-center space-x-2 md:hidden">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2"
-                aria-label="Open menu"
-              >
-                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-              </Button>
-            </div>
-          </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <Button asChild size="sm">
+              <Link href="/auth">Sign in</Link>
+            </Button>
+          )}
+          <ThemeToggle />
         </div>
 
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden">
-            <div className="space-y-1 border-t border-border bg-card px-2 pb-3 pt-2">
-              {/* Categories */}
-              {navigationLinks.map(link => (
-                <Link
-                  key={link.to}
-                  href={link.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center space-x-2 rounded-md px-3 py-2 text-base font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground"
-                >
-                  <span>{link.label}</span>
-                </Link>
-              ))}
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
+          >
+            {mobileMenuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
+          </Button>
+        </div>
+      </div>
 
-              {/* Auth */}
-              {user ? (
-                <>
-                  <Link
-                    href="/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center space-x-2 rounded-md px-3 py-2 text-base font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground"
-                  >
-                    <Bookmark size={16} />
-                    <span>Bookmarks</span>
-                  </Link>
-                  <Link
-                    href="/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center space-x-2 rounded-md px-3 py-2 text-base font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground"
-                  >
-                    <UserAvatar user={user} size={20} />
-                    <span>Profile</span>
-                  </Link>
-                  <button
-                    onClick={() => {
-                      signOut();
-                      setMobileMenuOpen(false);
-                    }}
-                    className="flex w-full items-center space-x-2 rounded-md px-3 py-2 text-base font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground"
-                  >
-                    <LogOut size={16} />
-                    <span>Sign Out</span>
-                  </button>
-                </>
-              ) : (
-                <Link
-                  href="/auth"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center space-x-2 rounded-md px-3 py-2 text-base font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground"
-                >
-                  <span>Sign In</span>
-                </Link>
-              )}
+      {mobileMenuOpen && (
+        <nav
+          id="mobile-menu"
+          aria-label="Menu"
+          className="space-y-1 border-t border-hairline bg-surface px-3 pt-3 pb-4 lg:hidden"
+        >
+          <p className="kicker px-3 pb-1">Categories</p>
+          {navigationLinks.map(link => (
+            <Link
+              key={link.to}
+              href={link.to}
+              onClick={close}
+              data-cat={link.id}
+              aria-current={link.active ? 'page' : undefined}
+              className={`${catLink} w-full rounded-md px-3 py-2.5 text-sm hover:bg-raised aria-[current=page]:bg-raised`}
+            >
+              {link.label}
+            </Link>
+          ))}
 
-              {/* Theme Toggle */}
-              <div className="flex items-center justify-between rounded-md px-3 py-2">
-                <span className="text-base text-muted-foreground">Theme</span>
-                <ThemeToggle />
-              </div>
-            </div>
+          <div className="mt-2 border-t border-hairline pt-3">
+            {loading ? null : user ? (
+              <>
+                <Link href="/profile" onClick={close} className={menuItem}>
+                  <Bookmark className="size-3.5" aria-hidden />
+                  Bookmarks
+                </Link>
+                <Link href="/profile" onClick={close} className={menuItem}>
+                  <UserAvatar user={user} size={16} />
+                  Profile
+                </Link>
+                <button
+                  onClick={() => {
+                    signOut();
+                    close();
+                  }}
+                  className={menuItem}
+                >
+                  <LogOut className="size-3.5" aria-hidden />
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <Link href="/auth" onClick={close} className={menuItem}>
+                Sign in
+              </Link>
+            )}
           </div>
-        )}
-      </nav>
-    </>
+        </nav>
+      )}
+    </header>
   );
 };
 

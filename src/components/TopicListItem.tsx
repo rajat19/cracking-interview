@@ -1,53 +1,54 @@
 'use client';
 
-import { CheckCircle, Bookmark, BookmarkCheck, Clock, Code } from 'lucide-react';
+import { useRef } from 'react';
+import Link from 'next/link';
+import { BookmarkCheck } from 'lucide-react';
 import type { ITopicList } from '@/types/topic';
 import TopicDifficulty from '@/components/TopicDifficulty';
 import { Complexity } from '@/components/Complexity';
+import { useProblemLinkTransition } from '@/lib/viewTransition';
 
 interface TopicListItemProps {
   topic: ITopicList;
+  href: string;
   isActive: boolean;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
-export function TopicListItem({ topic, isActive, onClick }: TopicListItemProps) {
-  return (
-    <div className={`topic-list-item m-2 ${isActive ? 'active' : ''}`} onClick={onClick}>
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <h3 className="line-clamp-2 flex-1 text-sm font-medium leading-tight text-foreground">
-          {topic.title}
-        </h3>
-        <div className="flex flex-shrink-0 items-center space-x-1">
-          {topic.isCompleted && <CheckCircle className="h-4 w-4 text-success" />}
-          {topic.isBookmarked ? (
-            <BookmarkCheck className="h-4 w-4 text-primary" />
-          ) : (
-            <Bookmark className="h-4 w-4 text-muted-foreground" />
-          )}
-        </div>
-      </div>
+export function TopicListItem({ topic, href, isActive, onClick }: TopicListItemProps) {
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const transition = useProblemLinkTransition();
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <TopicDifficulty difficulty={topic.difficulty} />
-        {(topic.timeComplexity || topic.spaceComplexity) && (
-          <div className="flex items-center space-x-2 text-xs text-muted-foreground">
-            {topic.timeComplexity && (
-              <span className="flex items-center">
-                <Clock className="mr-1 h-3 w-3" />
-                {Complexity(topic.timeComplexity)}
-              </span>
-            )}
-            {topic.spaceComplexity && (
-              <span className="flex items-center">
-                <Code className="mr-1 h-3 w-3" />
-                {Complexity(topic.spaceComplexity)}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      aria-current={isActive ? 'page' : undefined}
+      className="group flex min-w-0 items-start gap-3 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:border-hairline hover:bg-raised aria-[current=page]:border-hairline-strong aria-[current=page]:bg-raised aria-[current=page]:shadow-[inset_2px_0_0_var(--accent)]"
+      onClick={e => {
+        onClick?.();
+        transition(e, href, titleRef.current);
+      }}
+    >
+      <span className={`star mt-1.5 ${topic.isCompleted ? 'lit' : ''}`} aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-start justify-between gap-2">
+          <span ref={titleRef} className="line-clamp-2 w-fit text-sm leading-snug text-fg">
+            {topic.title}
+            {topic.isCompleted && <span className="sr-only">, solved</span>}
+            {topic.isBookmarked && <span className="sr-only">, bookmarked</span>}
+          </span>
+          {topic.isBookmarked && (
+            <BookmarkCheck className="size-3.5 shrink-0 text-accent" aria-hidden />
+          )}
+        </span>
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-fg-2">
+          <TopicDifficulty difficulty={topic.difficulty} />
+          {topic.timeComplexity && <span>time {Complexity(topic.timeComplexity)}</span>}
+          {topic.spaceComplexity && <span>space {Complexity(topic.spaceComplexity)}</span>}
+        </span>
+      </span>
+    </Link>
   );
 }
 

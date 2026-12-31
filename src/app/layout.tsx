@@ -1,22 +1,31 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Instrument_Serif, JetBrains_Mono, Newsreader } from 'next/font/google';
 import './globals.css';
-import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ThemeProvider, THEME_SCRIPT } from '@/contexts/ThemeContext';
 import { AuthProvider } from '@/hooks/useAuth';
 import Navigation from '@/components/Navigation';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const display = Instrument_Serif({
+  variable: '--nf-display',
+  weight: '400',
+  style: ['normal', 'italic'],
   subsets: ['latin'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const text = Newsreader({
+  variable: '--nf-text',
+  style: ['normal', 'italic'],
+  axes: ['opsz'],
+  subsets: ['latin'],
+});
+
+const mono = JetBrains_Mono({
+  variable: '--nf-mono',
   subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: 'Cracking the Interview',
+  title: { default: 'Cracking the Interview', template: '%s | Cracking the Interview' },
   description:
     'Master coding interviews with comprehensive practice problems, system design, and behavioral questions',
 };
@@ -27,12 +36,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    // The font variables sit on <html> because the theme's --font-* resolve them at :root.
+    // suppressHydrationWarning: THEME_SCRIPT sets data-theme before React hydrates.
+    <html
+      lang="en"
+      className={`${display.variable} ${text.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
         <ThemeProvider>
           <AuthProvider>
+            <a
+              href="#main"
+              className="fixed -top-16 left-4 z-[200] rounded-md bg-accent px-3 py-2 text-xs text-on-accent focus:top-3"
+            >
+              Skip to content
+            </a>
             <Navigation />
-            {children}
+            <main id="main">{children}</main>
           </AuthProvider>
         </ThemeProvider>
       </body>

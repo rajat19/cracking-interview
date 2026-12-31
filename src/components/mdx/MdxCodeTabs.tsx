@@ -1,124 +1,35 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import SolutionTabs from '@/components/SolutionTabs';
+import { lazy, Suspense } from 'react';
 import { ISolutionEntry } from '@/types/topic';
-import LANGUAGES_MAP from '@/config/language';
+
+// Lazy so the syntax highlighter isn't in the initial bundle of every problem page
+// (MdxContent references this component for all posts; few use it).
+const SolutionTabs = lazy(() => import('@/components/SolutionTabs'));
 
 interface MdxCodeTabsProps {
   langs: string[];
   path: string;
+  // Files from this path's code folder, loaded at build time by MdxContent
+  solutions: Record<string, ISolutionEntry>;
 }
 
-// MdxCodeTabs now uses pre-generated solutions from SSG
-
-export function MdxCodeTabs({ langs, path }: MdxCodeTabsProps) {
-  const [solutions, setSolutions] = useState<Record<string, ISolutionEntry>>({});
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadSolutions = async () => {
-      setLoading(true);
-      try {
-        // Extract category and topic from path
-        // path format: "system-design/code/library-management" or "system-design/code/movie-booking/enums"
-        const pathParts = path.split('/');
-        const category = pathParts[0];
-
-        // Find the topic ID and subdirectory from the path
-        // Path format: "system-design/code/movie-booking/enums" or "dsa/code/basic-calculator"
-        const codeIndex = pathParts.indexOf('code');
-        const topicId =
-          codeIndex >= 0 && codeIndex + 1 < pathParts.length
-            ? pathParts[codeIndex + 1]
-            : pathParts[pathParts.length - 1];
-        const subDirectory =
-          codeIndex >= 0 && codeIndex + 2 < pathParts.length ? pathParts[codeIndex + 2] : null;
-
-        try {
-          // Load individual solution file for better performance
-          const solutionsModule = await import(`@/generated/solutions/${category}/${topicId}.json`);
-          const allSolutions = solutionsModule.default as Record<string, any>;
-
-          let filteredSolutions = allSolutions;
-
-          // If we have a subdirectory, filter solutions to only show those from that subdirectory
-          if (subDirectory) {
-            filteredSolutions = Object.fromEntries(
-              Object.entries(allSolutions).filter(([key, solution]) =>
-                key.startsWith(`${subDirectory}_`)
-              )
-            );
-          }
-
-          setSolutions(filteredSolutions);
-        } catch (error) {
-          // Fallback: try loading from the category file (legacy support)
-          try {
-            const contentMap = await import(`@/generated/${category}-content.json`);
-            const topicContent = (contentMap.default as any)[topicId];
-            if (topicContent && topicContent.solutions) {
-              let filteredSolutions = topicContent.solutions;
-
-              if (subDirectory) {
-                filteredSolutions = Object.fromEntries(
-                  Object.entries(topicContent.solutions).filter(([key, solution]) =>
-                    key.startsWith(`${subDirectory}_`)
-                  )
-                );
-              }
-
-              setSolutions(filteredSolutions);
-            } else {
-              setSolutions({});
-            }
-          } catch (fallbackError) {
-            setSolutions({});
-          }
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadSolutions();
-  }, [path, langs]);
-
-  if (loading) {
+export function MdxCodeTabs({ langs, path, solutions }: MdxCodeTabsProps) {
+  if (Object.keys(solutions).length === 0) {
     return (
-      <div className="my-6 rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-800">
-        <div className="flex items-center space-x-2">
-          <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-blue-600"></div>
-          <span className="text-sm text-gray-600 dark:text-gray-400">Loading code examples...</span>
-        </div>
+      <div className="not-prose my-6 rounded-lg border border-dashed border-hairline-strong p-5 font-mono text-xs text-fg-2">
+        <p>Code examples available in the repository</p>
+        <p className="mt-2 text-fg">
+          src/content/{path}/solution.{'{'}ext{'}'}
+        </p>
+        <p className="mt-1">Languages: {langs.join(', ')}</p>
       </div>
     );
   }
 
-  // Check if we have any solutions
-  if (!solutions || Object.keys(solutions).length === 0) {
-    return (
-      <div className="my-6 rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-800">
-        <div className="text-sm text-gray-600 dark:text-gray-400">
-          <p>💻 Code examples available in repository</p>
-          <p className="mt-2 rounded bg-gray-200 px-2 py-1 font-mono text-xs dark:bg-gray-700">
-            src/content/{path}/solution.{'{'}ext{'}'}
-          </p>
-          <p className="mt-1 text-xs">Languages: {langs.join(', ')}</p>
-          <p className="mt-2 text-xs text-blue-600 dark:text-blue-400">
-            <a
-              href={`https://github.com/your-username/cracking-interview/tree/nextjs/src/content/${path}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline"
-            >
-              View on GitHub →
-            </a>
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return <SolutionTabs solutions={solutions} showHeader={false} />;
+  return (
+    <Suspense fallback={null}>
+      <SolutionTabs solutions={solutions} showHeader={false} />
+    </Suspense>
+  );
 }

@@ -11,6 +11,7 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  // On its own so it is a global ignore; next to `rules` it would only scope those rules.
   {
     ignores: [
       "node_modules/**",
@@ -21,6 +22,8 @@ const eslintConfig = [
       "public/**",
       "src/content/**",
     ],
+  },
+  {
     rules: {
       "@typescript-eslint/no-unused-vars": "warn",
       "@typescript-eslint/no-explicit-any": "warn",

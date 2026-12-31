@@ -2,7 +2,13 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
+// Night shift (dark) is the default; day shift (light) is opt-in and remembered.
 type Theme = 'light' | 'dark';
+
+const STORAGE_KEY = 'theme';
+
+// Runs in <head> before first paint so day-shift users never see a dark flash.
+export const THEME_SCRIPT = `try{if(localStorage.getItem('${STORAGE_KEY}')==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
 
 interface ThemeContextType {
   theme: Theme;
@@ -24,26 +30,25 @@ interface ThemeProviderProps {
   children: React.ReactNode;
 }
 
+const applyTheme = (theme: Theme) => {
+  if (theme === 'light') document.documentElement.dataset.theme = 'light';
+  else delete document.documentElement.dataset.theme;
+};
+
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>('light');
+  const [theme, setThemeState] = useState<Theme>('dark');
 
   useEffect(() => {
-    // Get theme from localStorage on mount
-    const savedTheme = (localStorage.getItem('theme') as Theme) || 'light';
-    setThemeState(savedTheme);
-    document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+    setThemeState(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   }, []);
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
-    localStorage.setItem('theme', newTheme);
-    document.documentElement.classList.toggle('dark', newTheme === 'dark');
+    localStorage.setItem(STORAGE_KEY, newTheme);
+    applyTheme(newTheme);
   };
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(newTheme);
-  };
+  const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light');
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

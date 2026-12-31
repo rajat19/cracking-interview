@@ -1,15 +1,12 @@
-import { BookOpen } from 'lucide-react';
-
 export default function TopicDefault() {
-  const title = 'Select a topic to get started';
-  const description = 'Choose from the topics to begin your learning journey.';
-
   return (
-    <div className="flex h-full items-center justify-center text-muted-foreground">
-      <div className="text-center">
-        <BookOpen className="mx-auto mb-4 h-16 w-16 opacity-50" />
-        <h3 className="mb-2 text-lg font-medium">{title}</h3>
-        <p>{description}</p>
+    <div className="flex h-full min-h-[50vh] items-center justify-center p-8 text-center">
+      <div>
+        <p className="kicker">Nothing open</p>
+        <h2 className="mt-3 font-display text-xl text-fg">Select a topic to get started</h2>
+        <p className="mt-2 font-text text-base text-fg-2">
+          Choose from the topics to begin your learning journey.
+        </p>
       </div>
     </div>
   );

@@ -4,7 +4,6 @@ import { Brain, Code, Layers, Puzzle, Users } from 'lucide-react';
 export interface CategoryFeatures {
   solutionTabs: boolean;
   mdxRenderer: boolean;
-  index: boolean;
 }
 
 export interface CategoryDifficulty {
@@ -22,17 +21,9 @@ export interface CategoryConfig {
   description: string;
   display?: {
     icon: React.ElementType;
-    gradient: string;
     statsLabel: string;
-    statsKey:
-      | 'dsaQuestions'
-      | 'systemDesignQuestions'
-      | 'oodQuestions'
-      | 'behavioralQuestions'
-      | 'designPatternQuestions';
   };
   features: CategoryFeatures;
-  contentType: 'markdown' | 'mdx';
   difficulty: CategoryDifficulty;
   navigation: CategoryNavigation;
 }
@@ -45,16 +36,12 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Master coding interviews with comprehensive DSA topics',
     display: {
       icon: Code,
-      gradient: 'from-blue-500 to-cyan-500',
       statsLabel: 'Problems',
-      statsKey: 'dsaQuestions',
     },
     features: {
       solutionTabs: true,
       mdxRenderer: true,
-      index: true,
     },
-    contentType: 'mdx',
     difficulty: {
       enabled: true,
       levels: ['all', 'easy', 'medium', 'hard'],
@@ -69,16 +56,12 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Learn to design scalable systems and architectures',
     display: {
       icon: Brain,
-      gradient: 'from-purple-500 to-pink-500',
       statsLabel: 'Designs',
-      statsKey: 'systemDesignQuestions',
     },
     features: {
       solutionTabs: false,
       mdxRenderer: true,
-      index: true,
     },
-    contentType: 'mdx',
     difficulty: {
       enabled: false,
       levels: [],
@@ -93,16 +76,12 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Prepare for behavioral interviews with proven frameworks',
     display: {
       icon: Users,
-      gradient: 'from-green-500 to-emerald-500',
       statsLabel: 'Questions',
-      statsKey: 'behavioralQuestions',
     },
     features: {
       solutionTabs: false,
       mdxRenderer: true,
-      index: true,
     },
-    contentType: 'mdx',
     difficulty: {
       enabled: false,
       levels: [],
@@ -117,16 +96,12 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Master object-oriented design principles and patterns',
     display: {
       icon: Layers,
-      gradient: 'from-orange-500 to-red-500',
       statsLabel: 'Concepts',
-      statsKey: 'oodQuestions',
     },
     features: {
       solutionTabs: false,
       mdxRenderer: true,
-      index: true,
     },
-    contentType: 'mdx',
     difficulty: {
       enabled: false,
       levels: [],
@@ -141,16 +116,12 @@ export const categoryConfig: CategoryConfigMap = {
     description: 'Master design patterns and their implementations',
     display: {
       icon: Puzzle,
-      gradient: 'from-blue-500 to-emerald-500',
       statsLabel: 'Patterns',
-      statsKey: 'designPatternQuestions',
     },
     features: {
       solutionTabs: true,
       mdxRenderer: true,
-      index: true,
     },
-    contentType: 'mdx',
     difficulty: {
       enabled: true,
       levels: ['all', 'easy', 'medium', 'hard'],
@@ -184,10 +155,6 @@ export function isFeatureEnabled(
 
 export function getName(categoryId: ITopicCategory): string {
   return getConfig(categoryId).title;
-}
-
-export function getContentType(categoryId: ITopicCategory): 'markdown' | 'mdx' {
-  return getConfig(categoryId).contentType;
 }
 
 export function isDifficultyEnabled(categoryId: ITopicCategory): boolean {

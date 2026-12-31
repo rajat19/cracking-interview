@@ -9,12 +9,17 @@ interface SearchFilterProps {
 const SearchFilter = ({ searchQuery, onChangeSearch }: SearchFilterProps) => {
   return (
     <div className="relative">
-      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-muted-foreground" />
+      <Search
+        className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-fg-3"
+        aria-hidden
+      />
       <Input
-        placeholder="Search topics..."
+        type="search"
+        aria-label="Search problems"
+        placeholder="Find a problem"
         value={searchQuery}
         onChange={e => onChangeSearch(e.target.value)}
-        className="pl-10 text-sm"
+        className="pl-9"
       />
     </div>
   );
