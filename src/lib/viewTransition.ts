@@ -10,10 +10,27 @@ import { usePathname, useRouter } from 'next/navigation';
 export const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// A skipped transition (another one started, the tab is hidden) still runs `update`; only the
+// animation is lost, so its rejected `ready` is expected and handled here.
+export function startViewTransition(update: () => void | Promise<void>) {
+  const transition = document.startViewTransition(update);
+  transition.ready.catch(() => {
+    /* skipped: nothing to animate */
+  });
+  return transition;
+}
+
 let finish: (() => void) | null = null;
 
-const samePath = (a: string, b: string) =>
-  a.split(/[?#]/)[0].replace(/\/+$/, '') === b.replace(/\/+$/, '');
+// A loop rather than /\/+$/, which backtracks on long runs of slashes.
+const trimSlashes = (path: string) => {
+  let end = path.length;
+  while (end > 1 && path[end - 1] === '/') end--;
+  return path.slice(0, end);
+};
+
+const samePath = (href: string, pathname: string) =>
+  trimSlashes(new URL(href, window.location.href).pathname) === trimSlashes(pathname);
 
 // Call once in a component that is always mounted (the masthead).
 export function useViewTransitionEnd() {
@@ -39,7 +56,7 @@ export function useProblemLinkTransition() {
     title.style.viewTransitionName = 'problem-title';
     root.dataset.vtFromList = '';
 
-    document.startViewTransition(
+    startViewTransition(
       () =>
         new Promise<void>(resolve => {
           let settled = false;

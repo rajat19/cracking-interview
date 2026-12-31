@@ -4,7 +4,7 @@ import type { MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
-import { prefersReducedMotion } from '@/lib/viewTransition';
+import { prefersReducedMotion, startViewTransition } from '@/lib/viewTransition';
 import { Button } from '@/components/ui/button';
 
 export function ThemeToggle() {
@@ -18,9 +18,8 @@ export function ThemeToggle() {
     root.style.setProperty('--vx', `${e.clientX}px`);
     root.style.setProperty('--vy', `${e.clientY}px`);
     root.classList.add('theme-anim');
-    document
-      .startViewTransition(() => flushSync(toggleTheme))
-      .finished.finally(() => root.classList.remove('theme-anim'));
+    const done = () => root.classList.remove('theme-anim');
+    startViewTransition(() => flushSync(toggleTheme)).finished.then(done, done);
   };
 
   return (
