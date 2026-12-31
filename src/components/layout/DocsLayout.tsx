@@ -6,7 +6,6 @@ import {
   useState,
   useMemo,
   useEffect,
-  useCallback,
   useRef,
   type ReactNode,
 } from 'react';
@@ -15,9 +14,7 @@ import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import FiltersControls from '@/components/filters/FiltersControls';
 import { ITopicDifficulty, ITopicList, ITopicCategory } from '@/types/topic';
-import { useAuth } from '@/hooks/useAuth';
-import { getLocalProgress } from '@/lib/contentLoader';
-import { preloadUserProgress, getCachedCategoryProgress } from '@/lib/progressStore';
+import { useCategoryProgress } from '@/lib/progressStore';
 import { cn, topicPath } from '@/lib/utils';
 
 import TopicListItem from '@/components/TopicListItem';
@@ -28,7 +25,6 @@ import { hasProblemSets } from '@/config/problem-sets';
 import { getNavigation } from '@/config/categoryConfig';
 
 interface DocsContextValue {
-  onProgressUpdate: () => Promise<void>;
   onFilterByTag: (tag: string) => void;
   onFilterByCompany: (company: string) => void;
 }
@@ -52,10 +48,7 @@ interface DocsLayoutProps {
 }
 
 export function DocsLayout({ title, description, category, topics, children }: DocsLayoutProps) {
-  const { user } = useAuth();
-  const [userProgress, setUserProgress] = useState<
-    Record<string, { is_completed: boolean; is_bookmarked: boolean }>
-  >({});
+  const userProgress = useCategoryProgress(category);
   const [searchQuery, setSearchQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState<ITopicDifficulty>('all');
   const [topicTagFilter, setTopicTagFilter] = useState<string>('');
@@ -64,25 +57,6 @@ export function DocsLayout({ title, description, category, topics, children }: D
   const { slug } = useParams<{ slug?: string }>();
   const pathname = usePathname();
   const { push, replace } = useRouter();
-
-  const fetchUserProgress = useCallback(async (): Promise<void> => {
-    if (user) {
-      const cached = getCachedCategoryProgress(user.uid, category);
-      if (Object.keys(cached).length > 0) {
-        setUserProgress(cached);
-      } else {
-        const loaded = await preloadUserProgress(user.uid, category);
-        setUserProgress(loaded);
-      }
-    } else {
-      const progress = getLocalProgress(category);
-      setUserProgress(progress);
-    }
-  }, [category, user]);
-
-  useEffect(() => {
-    fetchUserProgress();
-  }, [fetchUserProgress]);
 
   // Read filters from the URL on mount and on Back/Forward. Not useSearchParams: that would
   // make this whole layout client-only in the static export and drop the problem content
@@ -112,8 +86,8 @@ export function DocsLayout({ title, description, category, topics, children }: D
   const topicsWithProgress = useMemo(() => {
     return topics.map(topic => ({
       ...topic,
-      isCompleted: userProgress[topic.id]?.is_completed || false,
-      isBookmarked: userProgress[topic.id]?.is_bookmarked || false,
+      isCompleted: userProgress[topic.id]?.status === 'solved',
+      isBookmarked: userProgress[topic.id]?.bookmarked ?? false,
     }));
   }, [topics, userProgress]);
 
@@ -195,7 +169,6 @@ export function DocsLayout({ title, description, category, topics, children }: D
   };
 
   const docsContext: DocsContextValue = {
-    onProgressUpdate: fetchUserProgress,
     onFilterByTag: tag => {
       handleSetTopicTagFilter(tag);
       // Opens the mobile list; the overlay is hidden on desktop

@@ -4,12 +4,10 @@ import { useEffect, useState, useMemo, lazy, Suspense, type ReactNode } from 're
 import { CheckCircle, Circle, Bookmark, BookmarkCheck, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ITopic, ITopicCategory } from '@/types/topic';
-import { updateLocalProgress } from '@/lib/contentLoader';
 const SolutionTabs = lazy(() => import('@/components/SolutionTabs'));
 import { PlatformLinks } from '@/components/topic/PlatformLinks';
 import { useAuth } from '@/hooks/useAuth';
-import { getUserProgress, upsertUserProgress } from '@/lib/progressStore';
-import { useRouter } from 'next/navigation';
+import { updateProgress, useCategoryProgress } from '@/lib/progressStore';
 import TopicDifficulty from '@/components/TopicDifficulty';
 import config from '@/config';
 import { getNavigation } from '@/config/categoryConfig';
@@ -27,36 +25,24 @@ interface TopicContentProps {
 }
 
 export function TopicContent({ topic, category, children }: TopicContentProps) {
-  const { onProgressUpdate, onFilterByTag, onFilterByCompany } = useDocs();
-  const [isCompleted, setIsCompleted] = useState(topic.isCompleted || false);
-  const [isBookmarked, setIsBookmarked] = useState(topic.isBookmarked || false);
+  const { onFilterByTag, onFilterByCompany } = useDocs();
   const [activeLanguage, setActiveLanguage] = useState<string | null>(null);
-  const { user } = useAuth();
-  const router = useRouter();
+  const { user, loading } = useAuth();
+  const progress = useCategoryProgress(category)[topic.id];
+  const isCompleted = progress?.status === 'solved';
+  const isBookmarked = progress?.bookmarked ?? false;
   const [copied, setCopied] = useState(false);
 
   // Convert companies array to Set for O(1) lookup performance
   const companiesSet = useMemo(() => new Set(topic.companies || []), [topic.companies]);
 
-  const toggleComplete = async () => {
-    if (!user) {
-      router.push('/auth');
-      return;
-    }
-    const newCompleted = !isCompleted;
-    setIsCompleted(newCompleted);
-    await updateProgress(topic.id, { isCompleted: newCompleted });
-  };
-
-  const toggleBookmark = async () => {
-    if (!user) {
-      router.push('/auth');
-      return;
-    }
-    const newBookmarked = !isBookmarked;
-    setIsBookmarked(newBookmarked);
-    await updateProgress(topic.id, { isBookmarked: newBookmarked });
-  };
+  // Saved locally right away (works signed out); synced to Firestore when signed in.
+  const saveProgress = (updates: { isCompleted?: boolean; isBookmarked?: boolean }) =>
+    updateProgress(user?.uid ?? null, category, topic.id, updates).catch(error =>
+      console.error('Error updating progress:', error)
+    );
+  const toggleComplete = () => saveProgress({ isCompleted: !isCompleted });
+  const toggleBookmark = () => saveProgress({ isBookmarked: !isBookmarked });
 
   const handleShare = async () => {
     try {
@@ -77,22 +63,6 @@ export function TopicContent({ topic, category, children }: TopicContentProps) {
     }
   };
 
-  const updateProgress = async (
-    questionId: string,
-    updates: { isCompleted?: boolean; isBookmarked?: boolean }
-  ) => {
-    try {
-      if (user) {
-        await upsertUserProgress(user.uid, category, questionId, updates);
-      } else {
-        updateLocalProgress(category, questionId, updates);
-      }
-      onProgressUpdate();
-    } catch (error) {
-      console.error('Error updating progress:', error);
-    }
-  };
-
   // Initialize the default active solution language when topic changes
   useEffect(() => {
     if (topic.solutions && Object.keys(topic.solutions).length > 0) {
@@ -102,25 +72,6 @@ export function TopicContent({ topic, category, children }: TopicContentProps) {
       setActiveLanguage(null);
     }
   }, [topic.id, topic.solutions]);
-
-  // Load initial user progress if signed in
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      if (!user) return;
-      try {
-        const doc = await getUserProgress(user.uid, category, topic.id);
-        if (!mounted || !doc) return;
-        setIsCompleted(!!doc.is_completed);
-        setIsBookmarked(!!doc.is_bookmarked);
-      } catch (e) {
-        // no-op
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, [user, category, topic.id]);
 
   const hasComplexity = topic.timeComplexity || topic.spaceComplexity;
 
@@ -162,12 +113,19 @@ export function TopicContent({ topic, category, children }: TopicContentProps) {
               variant="outline"
               size="sm"
               onClick={toggleBookmark}
+              disabled={loading}
               aria-pressed={isBookmarked}
               aria-label="Bookmark"
             >
               {isBookmarked ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
             </Button>
-            <Button variant="outline" size="sm" onClick={toggleComplete} aria-pressed={isCompleted}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleComplete}
+              disabled={loading}
+              aria-pressed={isCompleted}
+            >
               {isCompleted ? <CheckCircle aria-hidden /> : <Circle aria-hidden />}
               {isCompleted ? 'Solved' : 'Mark solved'}
             </Button>

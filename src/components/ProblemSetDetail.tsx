@@ -1,15 +1,13 @@
 'use client';
 
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import type { IProblemSet, ITopicList, ITopicCategory, ITopicDifficulty } from '@/types/topic';
 import TopicListItem from '@/components/TopicListItem';
 import { Button } from '@/components/ui/button';
 import DifficultyFilter from '@/components/filters/DifficultyFilter';
-import { useAuth } from '@/hooks/useAuth';
-import { getLocalProgress } from '@/lib/contentLoader';
-import { preloadUserProgress, getCachedCategoryProgress } from '@/lib/progressStore';
+import { useCategoryProgress } from '@/lib/progressStore';
 import { topicPath } from '@/lib/utils';
 import { getName } from '@/config/categoryConfig';
 
@@ -21,30 +19,8 @@ interface ProblemSetDetailProps {
 
 export function ProblemSetDetail({ problemSet, allTopics, category }: ProblemSetDetailProps) {
   const router = useRouter();
-  const { user } = useAuth();
-  const [userProgress, setUserProgress] = useState<
-    Record<string, { is_completed: boolean; is_bookmarked: boolean }>
-  >({});
+  const userProgress = useCategoryProgress(category);
   const [difficultyFilter, setDifficultyFilter] = useState<ITopicDifficulty>('all');
-
-  const fetchUserProgress = useCallback(async (): Promise<void> => {
-    if (user) {
-      const cached = getCachedCategoryProgress(user.uid, category);
-      if (Object.keys(cached).length > 0) {
-        setUserProgress(cached);
-      } else {
-        const loaded = await preloadUserProgress(user.uid, category);
-        setUserProgress(loaded);
-      }
-    } else {
-      const progress = getLocalProgress(category);
-      setUserProgress(progress);
-    }
-  }, [category, user]);
-
-  useEffect(() => {
-    fetchUserProgress();
-  }, [fetchUserProgress]);
 
   const topicsMap = useMemo(() => {
     const map = new Map<string, ITopicList>();
@@ -62,8 +38,8 @@ export function ProblemSetDetail({ problemSet, allTopics, category }: ProblemSet
       if (topic) {
         topics.push({
           ...topic,
-          isCompleted: userProgress[topic.id]?.is_completed || false,
-          isBookmarked: userProgress[topic.id]?.is_bookmarked || false,
+          isCompleted: userProgress[topic.id]?.status === 'solved',
+          isBookmarked: userProgress[topic.id]?.bookmarked ?? false,
         });
       }
     }
