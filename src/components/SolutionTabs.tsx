@@ -59,7 +59,7 @@ export function SolutionTabs({ solutions, showHeader = true }: SolutionTabsProps
   // Tabs pattern: arrows and Home/End move between languages; only the selected tab is in the
   // Tab order.
   const keys = Object.keys(solutions).filter(key => LANGUAGES_MAP[solutions[key].language]);
-  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     const i = keys.indexOf(activeLanguage);
     const moves: Record<string, number> = {
       ArrowRight: i + 1,
@@ -86,7 +86,6 @@ export function SolutionTabs({ solutions, showHeader = true }: SolutionTabsProps
         <div
           role="tablist"
           aria-label="Solution language"
-          onKeyDown={onTabKey}
           className="flex overflow-x-auto border-b border-hairline bg-bg text-xs"
         >
           {Object.entries(solutions).map(([solutionKey, sol]) => {
@@ -105,6 +104,7 @@ export function SolutionTabs({ solutions, showHeader = true }: SolutionTabsProps
                 aria-selected={selected}
                 aria-controls={`${id}-panel`}
                 tabIndex={selected ? 0 : -1}
+                onKeyDown={onTabKey}
                 className="flex h-10 shrink-0 cursor-pointer items-center gap-2 border-t-2 border-r border-t-transparent border-r-hairline px-4 text-fg-2 transition-colors hover:text-fg focus-visible:outline-offset-[-2px] aria-selected:border-t-accent aria-selected:bg-surface aria-selected:text-fg"
                 onClick={() => setActiveLanguage(solutionKey)}
               >
